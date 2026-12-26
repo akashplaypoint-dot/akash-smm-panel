@@ -159,8 +159,8 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
 .chev{margin-left:auto;color:var(--muted)}
 .groupKids{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:10px}
 .groupKids button{border:1px solid var(--line);margin:5px 0;padding:9px 12px;font-size:14px}
-.dashMain{max-width:980px;margin-right:auto;padding:18px 16px 60px}
-@media(min-width:1000px){.dashMain{margin-left:calc(264px + max(0px,(100vw - 264px - 980px)/2))}}
+.dashMain{width:auto;max-width:none;margin:0;padding:18px 16px 60px}
+@media(min-width:1000px){.dashMain{margin-left:264px;padding:22px 26px 60px}}
 .heroCard{background:linear-gradient(120deg,#22b8f0,#0277bd);border-radius:22px;padding:30px 26px;color:#fff;margin-bottom:16px;box-shadow:0 14px 30px #0284c73d;background-image:radial-gradient(#ffffff2e 1.6px,transparent 1.6px),linear-gradient(120deg,#22b8f0,#0277bd);background-size:22px 22px,cover}
 .heroPill{background:#ffffff2e;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px}
 .heroCard h2{font-size:clamp(24px,5vw,36px);margin:16px 0 8px}
@@ -233,9 +233,58 @@ textarea:focus{outline:2px solid var(--blue)}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
 .filterRow{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:700px){.filterRow{grid-template-columns:2fr 1fr 1fr}}
+
+/* v7: line icons, labeled top bar, full-width, dense services */
+.icSvg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+.icSvg.sm{width:16px;height:16px}.icSvg.lg{width:26px;height:26px}
+.sideMenu .mi .icSvg{width:19px;height:19px}
+.statIc .icSvg{width:22px;height:22px;color:var(--blue2)}
+.statIc.green .icSvg{color:var(--green)}.statIc.purple .icSvg{color:#7c3aed}.statIc.orange .icSvg{color:#d97706}
+.secHead .ic .icSvg{width:24px;height:24px;color:var(--blue2)}
+.offer .ic .icSvg{width:27px;height:27px;color:#fff}
+.blogCard .thumb .icSvg{width:56px;height:56px;color:#ffffffd9}
+.badge .icSvg{width:15px;height:15px}
+.topBtn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--blue2);font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;flex:none}
+.topBtn.primary{background:linear-gradient(180deg,#38bdf8,var(--blue2));color:#fff;border-color:transparent}
+.topBtn.balanceBtn{background:#e0f2fe}
+.topUser{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 5px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;max-width:190px;flex:none}
+.topUser b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+@media(max-width:720px){.topBtn{padding:0 9px;font-size:13px}.topBtn .hideSm{display:none}.topUser{max-width:118px}.dashTitle{display:none}}
+.heroCard{position:relative;overflow:hidden}
+.heroCard>*{position:relative;z-index:1}
+.heroDeco{position:absolute;inset:0;z-index:0;pointer-events:none}
+.heroDeco .icSvg{position:absolute;color:#ffffff;opacity:.16}
+.heroDeco .d1{width:120px;height:120px;right:26px;top:-22px;transform:rotate(10deg)}
+.heroDeco .d2{width:64px;height:64px;right:170px;bottom:-14px;transform:rotate(-8deg)}
+.heroDeco .d3{width:48px;height:48px;right:96px;top:64px}
+.heroDeco .d4{width:40px;height:40px;right:250px;top:18px;opacity:.12}
+@media(max-width:640px){.heroDeco .d2,.heroDeco .d4{display:none}.heroDeco .d1{width:84px;height:84px;right:8px}}
+.svcTable th{position:sticky;top:0;background:#f0f9ff;z-index:2}
+.svcTable th,.svcTable td{padding:7px 8px;font-size:13px;line-height:1.35}
+.svcTable tbody tr:nth-child(even){background:#f8fcff}
+.svcTable tbody tr:hover{background:#eaf6fe}
+.svcTable .svcName{font-weight:700;min-width:220px}
+.favBtn{background:none;border:0;cursor:pointer;color:#cbd5e1;padding:3px;line-height:0}
+.favBtn .icSvg{width:18px;height:18px}
+.favBtn.on{color:#f59e0b}.favBtn.on .icSvg{fill:#fbbf24}
+.iconBtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--blue2);cursor:pointer;display:inline-grid;place-items:center;margin-right:5px;vertical-align:middle}
+.filterRow.four{grid-template-columns:1fr}
+@media(min-width:700px){.filterRow.four{grid-template-columns:2fr 1.2fr 1fr auto}}
+.favToggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 14px;font-weight:800;cursor:pointer;color:var(--muted);min-height:47px}
+.favToggle.on{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.modalOverlay{display:none;position:fixed;inset:0;background:#0b2c4766;z-index:80;align-items:center;justify-content:center;padding:16px}
+.modalOverlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px #0004}
+.modal .closeX{float:right}
+.detailGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.detailGrid>div{background:#f4fafd;border:1px solid var(--line);border-radius:13px;padding:12px}
+.detailGrid small{display:block;color:var(--muted);font-size:11px;letter-spacing:.8px;font-weight:800;margin-bottom:4px}
+.updateRow .ic .icSvg{color:var(--blue2)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="7" rx="2"/><rect x="18" y="14" width="4" height="7" rx="2"/><path d="M20 21a3 3 0 0 1-3 2h-3"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".6"/><circle cx="3.5" cy="12" r=".6"/><circle cx="3.5" cy="18" r=".6"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V7M18 17v-3"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-9H5a2 2 0 0 1 0-4h16"/></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18 3 8l5 4 4-7 4 7 5-4-1 10H4z"/><path d="M4 21h16"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9L12 3z"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3 15 3 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 9 3.3C21 15 12 20.5 12 20.5z"/></symbol><symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M17.5 15.3c2 .6 3.5 2.1 4 4.7"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7M12 17v.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M14 4c3-2 7-2 7-2s0 4-2 7l-7 7-5-5 7-7z"/><circle cx="15" cy="9" r="2"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-2-1.5L15 21l-3-1.5L9 21l-2-1.5L5 21V3z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1-4 2 1.5 3 3.6 3 6a8 8 0 1 1-16 0c0-5 5-6 8-9z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6 3 12l5 6M16 6l5 6-5 6"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6V2z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></symbol><symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-4v12l-7-4"/></symbol></defs></svg>
+
 <header><div class="nav">
   <a class="logo" href="#"><span class="mark">S</span>SKY <span>SMM</span></a>
   <nav class="navlinks">
@@ -246,7 +295,7 @@ textarea:focus{outline:2px solid var(--blue)}
   <div id="balanceBox" class="balance hidden">৳<span id="balance">0</span></div>
   <button id="loginBtn" class="btn small">Login</button>
   <button id="logoutBtn" class="btn small ghost hidden">Logout</button>
-  <button class="menuBtn" id="menuBtn" aria-label="Menu">☰</button>
+  <button class="menuBtn" id="menuBtn" aria-label="Menu"><svg class="icSvg "><use href="#i-menu"/></svg></button>
 </div>
 <div class="mobileMenu" id="mobileMenu">
   <a href="#services-home">Services</a><a href="#pricing">Pricing</a>
@@ -259,7 +308,7 @@ textarea:focus{outline:2px solid var(--blue)}
 <div id="home">
   <div class="wrap">
     <div class="hero">
-      <span class="badge"><i>⚡</i> #1 Trusted SMM Panel</span>
+      <span class="badge"><i><svg class="icSvg "><use href="#i-bolt"/></svg></i> #1 Trusted SMM Panel</span>
       <h1>SKY SMM: <span>Cheap &amp; Reliable</span> SMM Panel in Bangladesh</h1>
       <p>Premium quality services, instant delivery, unbeatable pricing and 24/7 support — trusted by resellers, agencies and creators across Bangladesh. Pay with bKash, no dollar card needed.</p>
     </div>
@@ -268,19 +317,19 @@ textarea:focus{outline:2px solid var(--blue)}
       <div>
         <div class="trustRow">
           <div class="trust"><b id="trustServices">1400+</b><small>Services</small></div>
-          <div class="trust"><b>⚡ Fast</b><small>Instant start</small></div>
+          <div class="trust"><b><svg class="icSvg "><use href="#i-bolt"/></svg> Fast</b><small>Instant start</small></div>
           <div class="trust"><b>bKash</b><small>Easy payment</small></div>
         </div>
         <div class="card" style="margin-top:14px">
-          <h3 style="margin-bottom:8px">👁️ Our vision</h3>
+          <h3 style="margin-bottom:8px"><svg class="icSvg "><use href="#i-eye"/></svg> Our vision</h3>
           <p class="muted" style="line-height:1.65">Be the most trusted SMM panel in Bangladesh and beyond — known for honest service and fast help.</p>
-          <h3 style="margin:18px 0 8px">💙 Our promise</h3>
+          <h3 style="margin:18px 0 8px"><svg class="icSvg "><use href="#i-heart"/></svg> Our promise</h3>
           <p class="muted" style="line-height:1.65">Clear prices in Taka, honest service details and a team that answers when you need it.</p>
         </div>
       </div>
 
       <section id="authCard" class="card loginCard">
-        <h2>Welcome Back! 👋</h2>
+        <h2>Welcome Back! </h2>
         <p class="sub">Sign in to manage orders &amp; grow faster</p>
         <button id="googleBtn" class="btn google">
           <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
@@ -296,27 +345,27 @@ textarea:focus{outline:2px solid var(--blue)}
     </div>
 
     <section class="block" id="offer">
-      <div class="secHead"><div class="ic">▦</div><div><h2>What we offer</h2><p>Everything your page, channel or profile needs to grow</p></div></div>
+      <div class="secHead"><div class="ic"><svg class="icSvg "><use href="#i-grid"/></svg></div><div><h2>What we offer</h2><p>Everything your page, channel or profile needs to grow</p></div></div>
       <div class="grid">
-        <div class="offer"><div class="ic">👥</div><h3>Followers &amp; subscribers</h3><p>Grow profiles, pages and channels on Facebook, Instagram, TikTok, YouTube, Telegram and more.</p></div>
-        <div class="offer"><div class="ic">▶</div><h3>Views &amp; plays</h3><p>Video views, reel plays, live viewers and watch time that start within minutes.</p></div>
-        <div class="offer"><div class="ic">❤</div><h3>Likes &amp; reactions</h3><p>Post likes, love reactions and shares from quality profiles, BD and worldwide.</p></div>
-        <div class="offer"><div class="ic">💬</div><h3>Comments &amp; shares</h3><p>Custom comments and shares that make your content look alive and trusted.</p></div>
+        <div class="offer"><div class="ic"><svg class="icSvg "><use href="#i-users"/></svg></div><h3>Followers &amp; subscribers</h3><p>Grow profiles, pages and channels on Facebook, Instagram, TikTok, YouTube, Telegram and more.</p></div>
+        <div class="offer"><div class="ic"><svg class="icSvg"><use href="#i-play"/></svg></div><h3>Views &amp; plays</h3><p>Video views, reel plays, live viewers and watch time that start within minutes.</p></div>
+        <div class="offer"><div class="ic"><svg class="icSvg "><use href="#i-heart"/></svg></div><h3>Likes &amp; reactions</h3><p>Post likes, love reactions and shares from quality profiles, BD and worldwide.</p></div>
+        <div class="offer"><div class="ic"><svg class="icSvg "><use href="#i-message"/></svg></div><h3>Comments &amp; shares</h3><p>Custom comments and shares that make your content look alive and trusted.</p></div>
       </div>
     </section>
 
     <section class="block" id="services-home">
-      <div class="secHead"><div class="ic" style="background:#ffe4e6">🔥</div><div><h2>Best services right now</h2><p>Live from our catalog — prices in Taka per 1000</p></div></div>
+      <div class="secHead"><div class="ic" style="background:#ffe4e6"><svg class="icSvg "><use href="#i-flame"/></svg></div><div><h2>Best services right now</h2><p>Live from our catalog — prices in Taka per 1000</p></div></div>
       <div class="bestRow" id="bestGrid"><p class="muted">Loading services…</p></div>
     </section>
 
     <section class="block">
-      <div class="secHead"><div class="ic" style="background:#dcfce7">✅</div><div><h2>Recently completed orders</h2><p>Orders finishing on the panel every few minutes</p></div></div>
+      <div class="secHead"><div class="ic" style="background:#dcfce7"><svg class="icSvg "><use href="#i-check"/></svg></div><div><h2>Recently completed orders</h2><p>Orders finishing on the panel every few minutes</p></div></div>
       <div id="recentList"></div>
     </section>
 
     <section class="block" id="how">
-      <div class="secHead"><div class="ic">🚀</div><div><h2>How it works</h2><p>Start growing in four simple steps</p></div></div>
+      <div class="secHead"><div class="ic"><svg class="icSvg "><use href="#i-rocket"/></svg></div><div><h2>How it works</h2><p>Start growing in four simple steps</p></div></div>
       <div class="steps">
         <div class="step"><span class="no">1</span><h3>Sign Up</h3><p>Create your account in under 2 minutes with Google or email. No verification delays, no setup fees.</p><button class="btn ghost small" data-goto-login>Sign Up Now</button></div>
         <div class="step"><span class="no">2</span><h3>Add Funds</h3><p>Deposit with bKash Send Money — no dollar card. Submit the TrxID and balance is added after a quick check.</p><button class="btn ghost small" data-goto-login>Payment Methods</button></div>
@@ -326,21 +375,21 @@ textarea:focus{outline:2px solid var(--blue)}
     </section>
 
     <section class="block" id="pricing">
-      <div class="secHead"><div class="ic">💰</div><div><h2>Popular pricing</h2><p>Starting prices per 1000, in Taka — pay with bKash</p></div></div>
+      <div class="secHead"><div class="ic"><svg class="icSvg "><use href="#i-banknote"/></svg></div><div><h2>Popular pricing</h2><p>Starting prices per 1000, in Taka — pay with bKash</p></div></div>
       <div class="grid" id="priceGrid"><p class="muted">Loading prices…</p></div>
     </section>
 
     <section class="block" id="blog">
-      <div class="secHead"><div class="ic">📰</div><div><h2>Guides &amp; tips</h2><p>Learn how to grow safely in Bangladesh</p></div></div>
+      <div class="secHead"><div class="ic"><svg class="icSvg "><use href="#i-news"/></svg></div><div><h2>Guides &amp; tips</h2><p>Learn how to grow safely in Bangladesh</p></div></div>
       <div class="grid">
-        <article class="blogCard"><div class="thumb">💳<span class="catTag">Payment</span></div><div class="bd"><span class="read">🕐 4 min read</span><h3>Pay With bKash</h3><p>Step-by-step guide to adding funds using mobile banking in Bangladesh — Send Money, copy the TrxID, submit, done.</p></div></article>
-        <article class="blogCard"><div class="thumb">📈<span class="catTag">Growth</span></div><div class="bd"><span class="read">🕐 5 min read</span><h3>Grow a Facebook Page in BD</h3><p>Post timing, reels hooks in Bangla, and how panel services support — not replace — good content.</p></div></article>
-        <article class="blogCard"><div class="thumb">🛡️<span class="catTag">Safety</span></div><div class="bd"><span class="read">🕐 3 min read</span><h3>Order Safely, Avoid Drops</h3><p>Choose refill services, keep your profile public during delivery, and order in a natural pace.</p></div></article>
+        <article class="blogCard"><div class="thumb"><svg class="icSvg "><use href="#i-card"/></svg><span class="catTag">Payment</span></div><div class="bd"><span class="read"><svg class="icSvg "><use href="#i-clock"/></svg> 4 min read</span><h3>Pay With bKash</h3><p>Step-by-step guide to adding funds using mobile banking in Bangladesh — Send Money, copy the TrxID, submit, done.</p></div></article>
+        <article class="blogCard"><div class="thumb"><svg class="icSvg "><use href="#i-trend"/></svg><span class="catTag">Growth</span></div><div class="bd"><span class="read"><svg class="icSvg "><use href="#i-clock"/></svg> 5 min read</span><h3>Grow a Facebook Page in BD</h3><p>Post timing, reels hooks in Bangla, and how panel services support — not replace — good content.</p></div></article>
+        <article class="blogCard"><div class="thumb"><svg class="icSvg "><use href="#i-shield"/></svg><span class="catTag">Safety</span></div><div class="bd"><span class="read"><svg class="icSvg "><use href="#i-clock"/></svg> 3 min read</span><h3>Order Safely, Avoid Drops</h3><p>Choose refill services, keep your profile public during delivery, and order in a natural pace.</p></div></article>
       </div>
     </section>
 
     <section class="block" id="faq">
-      <div class="secHead"><div class="ic">❓</div><div><h2>Frequently asked questions</h2></div></div>
+      <div class="secHead"><div class="ic"><svg class="icSvg "><use href="#i-help"/></svg></div><div><h2>Frequently asked questions</h2></div></div>
       <details><summary>How do I pay?</summary><p>Send Money to our bKash number <b class="bkashNum">01719411980</b>, then submit the amount, your bKash number and the Transaction ID (TrxID) in Add Funds. After a quick check, the balance is added to your account.</p></details>
       <details><summary>Do I need a dollar card?</summary><p>No. All prices are in Bangladeshi Taka and you pay with bKash from Bangladesh.</p></details>
       <details><summary>How fast do orders start?</summary><p>Most services start within a few minutes. Each service shows its details before you order; refill and cancel options are marked with badges.</p></details>
@@ -356,43 +405,43 @@ textarea:focus{outline:2px solid var(--blue)}
     <button id="sideToggle" class="collapseBtn" aria-label="Menu">‹</button>
     <span class="dashTitle" id="dashTitle">New order</span>
     <div class="sp"></div>
-    <button class="topIcon" data-tab="funds" title="Add funds">＋</button>
-    <a class="topIcon" href="https://t.me/akashexpress" target="_blank" rel="noopener" title="Telegram">✈</a>
-    <button class="topIcon" data-tab="funds" title="Balance">👛</button>
-    <button class="topIcon" id="avatarBtn" title="Account"><span id="avatarMini">A</span></button>
+    <button class="topBtn primary" data-tab="funds"><svg class="icSvg sm"><use href="#i-plus"/></svg>Add Funds</button>
+    <a class="topBtn" href="https://t.me/akashexpress" target="_blank" rel="noopener"><svg class="icSvg sm"><use href="#i-send"/></svg><span class="hideSm">Telegram</span></a>
+    <button class="topBtn balanceBtn" data-tab="funds" title="Balance"><svg class="icSvg sm"><use href="#i-wallet"/></svg><span>৳<span id="topBalance">0.00</span></span></button>
+    <button class="topUser" id="avatarBtn" title="Account"><span id="avatarMini">A</span><b id="topUsername">user</b></button>
   </div>
 
   <div class="sideOverlay" id="sideOverlay"></div>
   <aside class="sidebar" id="sidebar">
-    <a class="logo" href="#"><span class="mark">S</span>SKY <span>SMM</span></a>
+    <a class="logo" href="#/order"><span class="mark">S</span>SKY <span>SMM</span></a>
     <div class="profileCard">
-      <div class="avatarWrap"><span id="avatarBig">A</span><span class="crown">👑</span></div>
+      <div class="avatarWrap"><span id="avatarBig">A</span><span class="crown"><svg class="icSvg "><use href="#i-crown"/></svg></span></div>
       <div class="pName" id="profileName">user</div>
       <div class="pEmail" id="profileEmail"></div>
-      <button class="balancePill" data-tab="funds">👛 <b>৳<span id="sideBalance">0</span></b><span class="plus">＋</span></button>
+      <button class="balancePill" data-tab="funds"><svg class="icSvg "><use href="#i-wallet"/></svg> <b>৳<span id="sideBalance">0.00</span></b><span class="plus"><svg class="icSvg sm"><use href="#i-plus"/></svg></span></button>
       <div class="levelRow"><span>NEW</span><b id="levelPct">0%</b><span>JUNIOR</span></div>
       <div class="levelBar"><i id="levelFill" style="width:0%"></i></div>
     </div>
     <nav class="sideMenu">
-      <button data-tab="updates"><span class="mi">🔔</span>Updates</button>
-      <button data-tab="order" class="on"><span class="mi">🛒</span>New order</button>
-      <button data-tab="orders"><span class="mi">📦</span>My Order</button>
-      <button data-tab="funds"><span class="mi">💳</span>Add Balance</button>
-      <button data-tab="support"><span class="mi">🎧</span>Support<span class="redBadge">1</span></button>
-      <button data-tab="services"><span class="mi">📋</span>Services List</button>
-      <button data-tab="statistics"><span class="mi">📊</span>Statistics</button>
-      <button class="groupBtn" data-group="tools"><span class="mi">🧰</span>Order Tools<span class="chev">▾</span></button>
+      <button data-tab="updates"><span class="mi"><svg class="icSvg "><use href="#i-bell"/></svg></span>Updates</button>
+      <button data-tab="order" class="on"><span class="mi"><svg class="icSvg "><use href="#i-cart"/></svg></span>New order</button>
+      <button data-tab="orders"><span class="mi"><svg class="icSvg "><use href="#i-package"/></svg></span>My Order</button>
+      <button data-tab="funds"><span class="mi"><svg class="icSvg "><use href="#i-card"/></svg></span>Add Balance</button>
+      <button data-tab="support"><span class="mi"><svg class="icSvg "><use href="#i-headset"/></svg></span>Support<span class="redBadge">1</span></button>
+      <button data-tab="services"><span class="mi"><svg class="icSvg "><use href="#i-list"/></svg></span>Services List</button>
+      <button data-tab="statistics"><span class="mi"><svg class="icSvg "><use href="#i-chart"/></svg></span>Statistics</button>
+      <button class="groupBtn" data-group="tools"><span class="mi"><svg class="icSvg "><use href="#i-wrench"/></svg></span>Order Tools<span class="chev">▾</span></button>
       <div class="groupKids hidden" id="group-tools">
         <button data-tab="mass">Mass order</button>
         <button data-tab="best">Best Services</button>
       </div>
-      <button class="groupBtn" data-group="earn"><span class="mi">🎁</span>Earn &amp; Rewards<span class="chev">▾</span></button>
+      <button class="groupBtn" data-group="earn"><span class="mi"><svg class="icSvg "><use href="#i-gift"/></svg></span>Earn &amp; Rewards<span class="chev">▾</span></button>
       <div class="groupKids hidden" id="group-earn">
         <button data-tab="earn">Dashboard</button>
         <button data-tab="child">Child panel</button>
         <button data-tab="affiliates">Affiliates</button>
       </div>
-      <button class="groupBtn" data-group="account"><span class="mi">👤</span>Account &amp; Help<span class="chev">▾</span></button>
+      <button class="groupBtn" data-group="account"><span class="mi"><svg class="icSvg "><use href="#i-user"/></svg></span>Account &amp; Help<span class="chev">▾</span></button>
       <div class="groupKids hidden" id="group-account">
         <button data-tab="api">API</button>
         <button data-tab="terms">Terms</button>
@@ -404,21 +453,21 @@ textarea:focus{outline:2px solid var(--blue)}
 
   <main class="dashMain">
     <div id="tab-order">
-      <div class="heroCard">
-        <span class="heroPill">⚡ Fast &amp; reliable growth</span>
-        <h2>Welcome back, <span id="heroName">friend</span>! 👋</h2>
+      <div class="heroCard"><div class="heroDeco" aria-hidden="true"><svg class="icSvg d1"><use href="#i-users"/></svg><svg class="icSvg d2"><use href="#i-heart"/></svg><svg class="icSvg d3"><use href="#i-play"/></svg><svg class="icSvg d4"><use href="#i-trend"/></svg></div>
+        <span class="heroPill"><svg class="icSvg "><use href="#i-bolt"/></svg> Fast &amp; reliable growth</span>
+        <h2>Welcome back, <span id="heroName">friend</span>! </h2>
         <p>Place a new order and grow your social media presence</p>
         <div class="heroBtns">
-          <button class="heroWhite" data-tab="services">☰ Browse services</button>
+          <button class="heroWhite" data-tab="services"><svg class="icSvg "><use href="#i-menu"/></svg> Browse services</button>
           <button class="heroGhost" data-tab="orders">Track orders</button>
         </div>
       </div>
 
       <div class="statGrid">
-        <div class="statCard"><span class="statIc blue">👛</span><button class="statPlus" data-tab="funds">＋</button><small>Balance</small><b>৳<span id="statBalance">0</span></b></div>
-        <div class="statCard"><span class="statIc green">🧾</span><small>Total Spend</small><b>৳<span id="statSpend">0</span></b></div>
-        <div class="statCard"><span class="statIc purple">📈</span><small>Total Orders</small><b id="statOrders">0</b></div>
-        <div class="statCard"><span class="statIc orange">👑</span><small>Status</small><b>NEW</b></div>
+        <div class="statCard"><span class="statIc blue"><svg class="icSvg "><use href="#i-wallet"/></svg></span><button class="statPlus" data-tab="funds" aria-label="Add funds"><svg class="icSvg sm"><use href="#i-plus"/></svg></button><small>Balance</small><b>৳<span id="statBalance">0.00</span></b></div>
+        <div class="statCard"><span class="statIc green"><svg class="icSvg "><use href="#i-receipt"/></svg></span><small>Total Spend</small><b>৳<span id="statSpend">0.00</span></b></div>
+        <div class="statCard"><span class="statIc purple"><svg class="icSvg "><use href="#i-trend"/></svg></span><small>Total Orders</small><b id="statOrders">0</b></div>
+        <div class="statCard"><span class="statIc orange"><svg class="icSvg "><use href="#i-crown"/></svg></span><small>Status</small><b>NEW</b></div>
       </div>
 
       <div class="card dashCard">
@@ -427,7 +476,7 @@ textarea:focus{outline:2px solid var(--blue)}
       </div>
 
       <div class="card dashCard">
-        <div class="searchRow"><span class="searchIc">🔍</span><input id="orderSearch" placeholder="Search"></div>
+        <div class="searchRow"><span class="searchIc"><svg class="icSvg "><use href="#i-search"/></svg></span><input id="orderSearch" placeholder="Search"></div>
 
         <div class="stepHead"><span class="stepNo">1</span><b>Category</b><small>Choose a main category you need</small></div>
         <select id="catSelect"></select>
@@ -438,14 +487,15 @@ textarea:focus{outline:2px solid var(--blue)}
         <div class="descPanel" id="descPanel">
           <b>Description</b>
           <div class="descGrid">
-            <div><small>START</small><span id="descStart">⏰ 0-20 Minutes</span></div>
-            <div><small>SPEED</small><span id="descSpeed">🚀 Fast</span></div>
-            <div><small>REFILL</small><span id="descRefill">♻️ No Refill</span></div>
-            <div><small>QUALITY</small><span id="descQuality">⭐ Quality</span></div>
+            <div><small>START</small><span id="descStart">—</span></div>
+            <div><small>SPEED</small><span id="descSpeed">—</span></div>
+            <div><small>REFILL</small><span id="descRefill">—</span></div>
+            <div><small>QUALITY</small><span id="descQuality">—</span></div>
           </div>
-          <b>⚠ Please read before ordering</b>
-          <p>❐ Starting speed can change when the service is busy.</p>
-          <p>❐ Do not place multiple orders on the same link before the first one completes.</p>
+          <p id="descExtra" style="margin:0 0 12px"></p>
+          <b><svg class="icSvg "><use href="#i-alert"/></svg> Please read before ordering</b>
+          <p>• Starting speed can change when the service is busy.</p>
+          <p>• Do not place multiple orders on the same link before the first one completes.</p>
         </div>
 
         <label class="fldLabel">Link</label>
@@ -457,7 +507,7 @@ textarea:focus{outline:2px solid var(--blue)}
         <div class="stepHead"><span class="stepNo">3</span><b>Order Details</b><small>Confirm and place your order</small></div>
         <div class="summaryPanel">
           <div><small>TOTAL AMOUNT</small><b id="totalQty">0</b></div>
-          <div class="chargeBox"><small>CHARGE</small><div class="chargeField" id="charge">৳0</div></div>
+          <div class="chargeBox"><small>CHARGE</small><div class="chargeField" id="charge">৳0.00</div></div>
         </div>
         <button id="placeOrder" class="btn submitBtn">Submit</button>
       </div>
@@ -490,14 +540,15 @@ textarea:focus{outline:2px solid var(--blue)}
 
     <div id="tab-services" class="hidden">
       <div class="card dashCard">
-        <h3 class="cardTitle">📋 Services List <span class="muted" id="svcCount"></span></h3>
-        <div class="filterRow" style="margin-top:14px">
-          <input id="svcSearch" placeholder="🔍 Search ID, name or category...">
+        <h3 class="cardTitle"><svg class="icSvg "><use href="#i-list"/></svg> Services List <span class="muted" id="svcCount"></span></h3>
+        <div class="filterRow four" style="margin-top:14px">
+          <input id="svcSearch" placeholder="Search ID, name or category...">
           <select id="svcCatFilter"><option value="">All categories</option></select>
           <select id="svcPlatFilter"><option value="">All platforms</option></select>
+          <button class="favToggle" id="favToggle" type="button"><svg class="icSvg sm"><use href="#i-star"/></svg>Favorites</button>
         </div>
         <div class="tblWrap"><table class="svcTable">
-          <thead><tr><th>ID</th><th>Service</th><th>Category</th><th>Min</th><th>Max</th><th>৳ / 1000</th><th></th></tr></thead>
+          <thead><tr><th></th><th>ID</th><th>Service</th><th>Category</th><th>Min</th><th>Max</th><th>৳ / 1000</th><th></th></tr></thead>
           <tbody id="svcBody"></tbody>
         </table></div>
         <div class="pager"><button class="btn small ghost" id="svcPrev">‹ Prev</button>
@@ -507,28 +558,29 @@ textarea:focus{outline:2px solid var(--blue)}
     </div>
     <div id="tab-orders" class="hidden">
       <div class="card dashCard">
-        <div class="row"><h3 class="cardTitle" style="flex:1">📦 My Order</h3>
+        <div class="row"><h3 class="cardTitle" style="flex:1"><svg class="icSvg "><use href="#i-package"/></svg> My Order</h3>
         <button id="refreshOrders" class="btn small ghost">↻ Status Refresh</button></div>
         <div class="filterRow" style="margin-top:14px">
-          <input id="orderFilter" placeholder="🔍 Search ID, service or link...">
+          <input id="orderFilter" placeholder="Search ID, service or link...">
           <select id="orderStatusFilter"><option value="">All status</option>
-            <option>Pending</option><option>In progress</option><option>Completed</option>
-            <option>Partial</option><option>Canceled</option></select>
+            <option value="pending">Pending</option><option value="progress">In progress</option>
+            <option value="completed">Completed</option><option value="partial">Partial</option>
+            <option value="cancel">Canceled</option></select>
         </div>
         <div style="overflow-x:auto;margin-top:14px"><table>
-          <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th><th>Remains</th><th></th></tr></thead>
+          <thead><tr><th></th><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th><th>Remains</th><th></th></tr></thead>
           <tbody id="ordersBody"></tbody>
         </table></div>
       </div>
     </div>
     <div id="tab-funds" class="hidden">
       <div class="card dashCard">
-        <h3 class="cardTitle">💳 Add Balance — payment method বেছে নিন</h3>
+        <h3 class="cardTitle"><svg class="icSvg "><use href="#i-card"/></svg> Add Balance — payment method বেছে নিন</h3>
         <div class="methodGrid">
-          <div class="method on">🟣 bKash<small>BDT Payment Bangladesh</small></div>
-          <div class="method off">💵 Binance Pay<small>শীঘ্রই আসছে</small></div>
-          <div class="method off">🪙 Crypto (USDT)<small>শীঘ্রই আসছে</small></div>
-          <div class="method off">💳 Card<small>শীঘ্রই আসছে</small></div>
+          <div class="method on"><svg class="icSvg "><use href="#i-play"/></svg> bKash<small>BDT Payment Bangladesh</small></div>
+          <div class="method off"><svg class="icSvg "><use href="#i-banknote"/></svg> Binance Pay<small>শীঘ্রই আসছে</small></div>
+          <div class="method off"><svg class="icSvg "><use href="#i-coins"/></svg> Crypto (USDT)<small>শীঘ্রই আসছে</small></div>
+          <div class="method off"><svg class="icSvg "><use href="#i-card"/></svg> Card<small>শীঘ্রই আসছে</small></div>
         </div>
         <p class="muted">এখন শুধু bKash চালু আছে। কোনো deposit bonus এখন নেই — যত টাকা পাঠাবেন, ঠিক তত টাকাই balance-এ যোগ হবে।</p>
       </div>
@@ -555,12 +607,12 @@ textarea:focus{outline:2px solid var(--blue)}
     </div>
 
     <div id="tab-updates" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">🔔 Updates</h3><div id="updatesList" style="margin-top:8px"></div>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-bell"/></svg> Updates</h3><div id="updatesList" style="margin-top:8px"></div>
     </div></div>
 
     <div id="tab-support" class="hidden">
       <div class="card dashCard">
-        <h3 class="cardTitle">🎧 Support — নতুন ticket</h3>
+        <h3 class="cardTitle"><svg class="icSvg "><use href="#i-headset"/></svg> Support — নতুন ticket</h3>
         <label>Subject</label><input id="ticketSubject" placeholder="যেমন: Order #123 এখনো শুরু হয়নি">
         <label>Message</label><textarea id="ticketMessage" rows="4" placeholder="সমস্যাটা বিস্তারিত লিখুন (order ID থাকলে দিন)"></textarea>
         <button id="submitTicket" class="btn submitBtn">Ticket পাঠান</button>
@@ -572,17 +624,17 @@ textarea:focus{outline:2px solid var(--blue)}
 
     <div id="tab-statistics" class="hidden">
       <div class="statGrid">
-        <div class="statCard"><span class="statIc blue">📦</span><small>Total Orders</small><b id="stOrders">0</b></div>
-        <div class="statCard"><span class="statIc green">✅</span><small>Completed</small><b id="stCompleted">0</b></div>
-        <div class="statCard"><span class="statIc orange">⏳</span><small>Running / Pending</small><b id="stPending">0</b></div>
-        <div class="statCard"><span class="statIc purple">🧾</span><small>Total Spend</small><b>৳<span id="stSpend">0</span></b></div>
+        <div class="statCard"><span class="statIc blue"><svg class="icSvg "><use href="#i-package"/></svg></span><small>Total Orders</small><b id="stOrders">0</b></div>
+        <div class="statCard"><span class="statIc green"><svg class="icSvg "><use href="#i-check"/></svg></span><small>Completed</small><b id="stCompleted">0</b></div>
+        <div class="statCard"><span class="statIc orange"><svg class="icSvg "><use href="#i-clock"/></svg></span><small>Running / Pending</small><b id="stPending">0</b></div>
+        <div class="statCard"><span class="statIc purple"><svg class="icSvg "><use href="#i-receipt"/></svg></span><small>Total Spend</small><b>৳<span id="stSpend">0</span></b></div>
       </div>
-      <div class="card dashCard"><h3 class="cardTitle">✅ Recently completed orders (panel)</h3>
+      <div class="card dashCard"><h3 class="cardTitle"><svg class="icSvg "><use href="#i-check"/></svg> Recently completed orders (panel)</h3>
         <div id="statsFeed" style="margin-top:8px"></div></div>
     </div>
 
     <div id="tab-mass" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">🧰 Mass order</h3>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-wrench"/></svg> Mass order</h3>
       <p class="muted" style="margin-top:8px">প্রতি লাইনে একটা order, এই format-এ:<br><b>service_id | link | quantity</b><br>যেমন: <b>29204 | https://facebook.com/yourpage | 1000</b></p>
       <label>Orders (সর্বোচ্চ ৫০ লাইন)</label>
       <textarea id="massText" rows="9" placeholder="29204 | https://facebook.com/yourpage | 1000"></textarea>
@@ -591,36 +643,36 @@ textarea:focus{outline:2px solid var(--blue)}
     </div></div>
 
     <div id="tab-best" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">🔥 Best Services</h3>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-flame"/></svg> Best Services</h3>
       <p class="muted" style="margin-top:6px">সবচেয়ে জনপ্রিয় platform-এর সেরা দামের service — Order চাপলেই form-এ বসে যাবে।</p>
       <div class="svc-grid" id="bestDashGrid"></div>
     </div></div>
 
     <div id="tab-earn" class="hidden">
-      <div class="heroCard"><span class="heroPill">🎁 Earn &amp; Rewards</span>
+      <div class="heroCard"><div class="heroDeco" aria-hidden="true"><svg class="icSvg d1"><use href="#i-gift"/></svg><svg class="icSvg d2"><use href="#i-trend"/></svg><svg class="icSvg d3"><use href="#i-star"/></svg></div><span class="heroPill"><svg class="icSvg "><use href="#i-gift"/></svg> Earn &amp; Rewards</span>
         <h2>Dashboard</h2><p>আপনার balance, খরচ আর order এক নজরে</p></div>
       <div class="statGrid">
-        <div class="statCard"><span class="statIc blue">👛</span><small>Balance</small><b>৳<span id="earnBalance">0</span></b></div>
-        <div class="statCard"><span class="statIc green">🧾</span><small>Total Spend</small><b>৳<span id="earnSpend">0</span></b></div>
-        <div class="statCard"><span class="statIc purple">📦</span><small>Total Orders</small><b id="earnOrders">0</b></div>
-        <div class="statCard"><span class="statIc orange">👑</span><small>Status</small><b>NEW</b></div>
+        <div class="statCard"><span class="statIc blue"><svg class="icSvg "><use href="#i-wallet"/></svg></span><small>Balance</small><b>৳<span id="earnBalance">0</span></b></div>
+        <div class="statCard"><span class="statIc green"><svg class="icSvg "><use href="#i-receipt"/></svg></span><small>Total Spend</small><b>৳<span id="earnSpend">0</span></b></div>
+        <div class="statCard"><span class="statIc purple"><svg class="icSvg "><use href="#i-package"/></svg></span><small>Total Orders</small><b id="earnOrders">0</b></div>
+        <div class="statCard"><span class="statIc orange"><svg class="icSvg "><use href="#i-crown"/></svg></span><small>Status</small><b>NEW</b></div>
       </div>
       <div class="card dashCard"><h3 class="cardTitle">আরো আয় করুন</h3>
         <div class="linkGrid">
-          <div><b>🤝 Affiliates</b><p>বন্ধুদের invite করে commission — বিস্তারিত Affiliates page-এ</p></div>
-          <div><b>👶 Child panel</b><p>নিজের brand-এ panel চালান — শীঘ্রই আসছে</p></div>
+          <div><b><svg class="icSvg "><use href="#i-users"/></svg> Affiliates</b><p>বন্ধুদের invite করে commission — বিস্তারিত Affiliates page-এ</p></div>
+          <div><b><svg class="icSvg "><use href="#i-smile"/></svg> Child panel</b><p>নিজের brand-এ panel চালান — শীঘ্রই আসছে</p></div>
         </div></div>
     </div>
 
     <div id="tab-child" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">👶 Child panel</h3>
-      <p class="muted" style="margin-top:10px;line-height:1.7">নিজের নাম/logo দিয়ে আলাদা SMM panel চালানোর সুবিধা <b>শীঘ্রই আসছে</b> 🚀<br>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-smile"/></svg> Child panel</h3>
+      <p class="muted" style="margin-top:10px;line-height:1.7">নিজের নাম/logo দিয়ে আলাদা SMM panel চালানোর সুবিধা <b>শীঘ্রই আসছে</b> <svg class="icSvg "><use href="#i-rocket"/></svg><br>
       এখনই reseller হিসেবে কাজ করতে চাইলে আমাদের <b>API</b> ব্যবহার করুন (Account &amp; Help → API), অথবা Telegram-এ জানান:
       <a href="https://t.me/akashexpress" target="_blank" rel="noopener">t.me/akashexpress</a></p>
     </div></div>
 
     <div id="tab-affiliates" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">🤝 Affiliates</h3>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-users"/></svg> Affiliates</h3>
       <p class="muted" style="margin-top:10px;line-height:1.7">আপনার affiliate code:</p>
       <div class="chargeField" style="text-align:center;font-size:24px;margin:12px 0" id="affCode">—</div>
       <label>Invite link</label>
@@ -631,7 +683,7 @@ textarea:focus{outline:2px solid var(--blue)}
 
     <div id="tab-api" class="hidden">
       <div class="card dashCard">
-        <h3 class="cardTitle">🔌 API</h3>
+        <h3 class="cardTitle"><svg class="icSvg "><use href="#i-code"/></svg> API</h3>
         <p class="muted" style="margin-top:8px;line-height:1.65">নিজের website/panel থেকে order করতে এই API ব্যবহার করুন। সব দাম টাকায় (BDT), প্রতি ১০০০-এর দাম।</p>
         <label>আপনার API key</label>
         <div id="apiKeyBox" class="muted">Loading…</div>
@@ -639,7 +691,7 @@ textarea:focus{outline:2px solid var(--blue)}
           <button class="btn small" id="genApiKey">নতুন key তৈরি করুন</button>
           <button class="btn small ghost" id="revokeApiKey">Key বন্ধ করুন</button>
         </div>
-        <p class="muted" style="margin-top:10px">⚠ Key তৈরি হলে একবারই দেখানো হবে — সঙ্গে সঙ্গে copy করে রাখুন। কাউকে দেবেন না।</p>
+        <p class="muted" style="margin-top:10px"><svg class="icSvg "><use href="#i-alert"/></svg> Key তৈরি হলে একবারই দেখানো হবে — সঙ্গে সঙ্গে copy করে রাখুন। কাউকে দেবেন না।</p>
       </div>
       <div class="card dashCard">
         <h3 class="cardTitle">Documentation</h3>
@@ -663,7 +715,7 @@ textarea:focus{outline:2px solid var(--blue)}
     </div>
 
     <div id="tab-terms" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">📜 Terms of Service</h3>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-file"/></svg> Terms of Service</h3>
       <ul class="notes">
         <li>Order করার আগে link ও quantity ভালো করে যাচাই করুন — ভুল link-এ order গেলে refund হবে না।</li>
         <li>Order server-এ পৌঁছালে cancel করা যায় না; undelivered অংশের টাকা balance-এ ফেরত আসে।</li>
@@ -677,11 +729,11 @@ textarea:focus{outline:2px solid var(--blue)}
     </div></div>
 
     <div id="tab-notifications" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">🔔 Notifications</h3><div id="notifList" style="margin-top:8px"></div>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-bell"/></svg> Notifications</h3><div id="notifList" style="margin-top:8px"></div>
     </div></div>
 
     <div id="tab-account" class="hidden"><div class="card dashCard">
-      <h3 class="cardTitle">👤 Account</h3>
+      <h3 class="cardTitle"><svg class="icSvg "><use href="#i-user"/></svg> Account</h3>
       <div class="tblWrap"><table><tbody>
         <tr><td class="muted">Email</td><td><b id="accEmail">—</b></td></tr>
         <tr><td class="muted">Balance</td><td><b>৳<span id="accBalance">0</span></b></td></tr>
@@ -695,6 +747,19 @@ textarea:focus{outline:2px solid var(--blue)}
       </div>
     </div></div>
   </main>
+  <div class="modalOverlay" id="svcModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <button class="iconBtn closeX" id="svcModalClose" aria-label="Close"><svg class="icSvg sm"><use href="#i-x"/></svg></button>
+      <h3 class="cardTitle" id="svcModalTitle">Service detail</h3>
+      <p class="muted" id="svcModalCat" style="margin-top:6px"></p>
+      <div class="detailGrid" id="svcModalGrid"></div>
+      <p class="muted" id="svcModalDesc" style="line-height:1.65"></p>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="svcModalOrder">Order this service</button>
+        <button class="btn ghost" id="svcModalFav"><svg class="icSvg sm"><use href="#i-star"/></svg> Favorite</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <footer>
@@ -705,7 +770,7 @@ textarea:focus{outline:2px solid var(--blue)}
       <div><h4>Company</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#blog">Guides</a><a href="#faq">FAQ</a></div>
       <div><h4>Payment</h4><p>bKash Send Money</p><p><b style="color:#fff" class="bkashNum">01719411980</b></p><p>No dollar card needed</p></div>
     </div>
-    <div class="copy">© SKY SMM • AKASH SMM PANEL • AKASH EXPRESS — Made in Bangladesh 🇧🇩</div>
+    <div class="copy">© SKY SMM • AKASH SMM PANEL • AKASH EXPRESS — Made in Bangladesh </div>
   </div>
 </footer>
 
@@ -716,7 +781,13 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, sendSignInLinkToEmail,
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 let cfg=null, services=[], me=null, auth=null, user=null, platFilter='all', orderQuery='';
-let myOrders=[], svcPage=0; const SVC_PAGE=50;
+let myOrders=[], svcPage=0; const SVC_PAGE=100;
+const icon=(n,cls='')=>`<svg class="icSvg ${cls}"><use href="#i-${n}"/></svg>`;
+let favOnly=false;
+const favSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('skyFavServices')||'[]').map(String));}catch(_){return new Set();}};
+const saveFavs=set=>localStorage.setItem('skyFavServices',JSON.stringify([...set]));
+function toggleFav(id){const set=favSet();const k=String(id);
+  set.has(k)?set.delete(k):set.add(k);saveFavs(set);return set.has(k);}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showMsg(text,ok){const m=$('msg');m.textContent=text;m.className='msg '+(ok?'ok':'err');window.scrollTo({top:0,behavior:'smooth'});}
@@ -727,12 +798,13 @@ async function api(path,opts={}){
   if(!r.ok) throw new Error(d.error||('Error '+r.status));
   return d;
 }
-const PLATS=[[/facebook/i,'fb','f','Facebook'],[/youtube/i,'yt','▶','YouTube'],
-  [/instagram/i,'ig','◎','Instagram'],[/tiktok/i,'tt','♪','TikTok'],
-  [/telegram/i,'tg','✈','Telegram'],[/twitter|\(x\)|\bx\b/i,'tw','𝕏','X']];
+const PLATS=[[/facebook/i,'fb','f','Facebook'],[/youtube/i,'yt',icon('play'),'YouTube'],
+  [/instagram/i,'ig',icon('camera'),'Instagram'],[/tiktok/i,'tt',icon('music'),'TikTok'],
+  [/telegram/i,'tg',icon('send'),'Telegram'],[/twitter|\(x\)|\bx\b/i,'tw','X','X']];
 const fmtRate=n=>{const v=Math.max(0.01,parseFloat(n)||0);
   return v<1?parseFloat(v.toFixed(4)).toString():v.toFixed(2).replace(/\.00$/,'');};
-const platOf=s=>{const t=(s.category+' '+s.name);for(const p of PLATS)if(p[0].test(t))return p;return [null,'other','✦','Other'];};
+const fmtMoney=n=>Math.max(0.01,parseFloat(n)||0).toFixed(2); // a charge/rate is never ৳0
+const platOf=s=>{const t=(s.category+' '+s.name);for(const p of PLATS)if(p[0].test(t))return p;return [null,'other',icon('globe'),'Other'];};
 
 async function init(){
   cfg=await (await fetch('/api/config')).json();
@@ -750,7 +822,7 @@ async function init(){
       try{await signInWithEmailLink(auth,email,location.href);
         localStorage.removeItem('smmEmail');
         history.replaceState({},'',location.pathname);
-        showMsg('স্বাগতম! ✅ Login হয়ে গেছে',true);
+        showMsg('স্বাগতম! Login হয়ে গেছে',true);
       }catch(e){showMsg('Login link কাজ করেনি: '+e.message);}
     }
   }
@@ -772,25 +844,25 @@ function renderBest(){
     if(picks.length>=6)break;}
   $('bestGrid').innerHTML=picks.map((s,i)=>{const p=platOf(s);const pct=88+((s.service*7)%11);
     return `<div class="best"><div class="top"><span class="plat ${p[1]}">${p[2]}</span>
-      <span class="cat">${esc(p[3])}</span><span class="idPill">▦ ${s.service}</span></div>
+      <span class="cat">${esc(p[3])}</span><span class="idPill">#${s.service}</span></div>
       <h3>${esc(s.name)}</h3>
-      <span class="tag top">👑 Top</span><span class="tag fast">⚡ Fast</span>
+      <span class="tag top">${icon('crown','sm')} Top</span><span class="tag fast">${icon('bolt','sm')} Fast</span>
       ${s.refill?'<span class="tag refill">Refill</span>':''}${s.cancel?'<span class="tag cancel">Cancel</span>':''}
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="meta"><span><b>${pct}%</b> completed</span><span>🕐 ~${3+(s.service%9)}m</span></div>
+      <div class="meta"><span><b>${pct}%</b> completed</span><span>${icon('clock','sm')} ~${3+(s.service%9)}m</span></div>
       <div class="price">৳${fmtRate(s.rate_bdt_per_1000)} <small>/ 1000</small></div></div>`;}).join('');
 }
 function renderRecent(){
   const sample=[['Facebook Page Likes + Follow',500,'4h 23m','5 min ago'],
-    ['Facebook Reaction | Love ❤',1500,'7h 43m','6 min ago'],
+    ['Facebook Reaction | Love',1500,'7h 43m','6 min ago'],
     ['TikTok Likes | HQ + Real Profiles',1000,'2h 10m','7 min ago'],
     ['YouTube Video Views | Fast',5000,'1h 05m','9 min ago'],
     ['Instagram Followers | Real',1000,'3h 31m','11 min ago']];
   $('recentList').innerHTML=sample.map(r=>{const p=platOf({category:r[0],name:r[0]});
     return `<div class="recent"><span class="plat ${p[1]}">${p[2]}</span>
     <div style="flex:1;min-width:0"><div class="nm">${esc(r[0])}</div>
-    <div class="chips"><span class="chip">▦ ${r[1].toLocaleString()}</span>
-    <span class="chip g">⚡ ${r[2]}</span><span class="chip t">🕐 ${r[3]}</span></div></div></div>`;}).join('');
+    <div class="chips"><span class="chip">Qty ${r[1].toLocaleString()}</span>
+    <span class="chip g">${icon('bolt','sm')} ${r[2]}</span><span class="chip t">${icon('clock','sm')} ${r[3]}</span></div></div></div>`;}).join('');
 }
 function renderPricing(){
   const want=[['yt','YouTube Video Views',/youtube.*view/i],['yt','YouTube Subscribers',/youtube.*subscri/i],
@@ -822,26 +894,27 @@ async function render(){
   $('dashboard').classList.toggle('hidden',!logged);
   document.querySelector('header').classList.toggle('hidden',logged);
   document.querySelector('footer').classList.toggle('hidden',logged);
+  if(!logged)document.title='SKY SMM — Cheap & Reliable SMM Panel in Bangladesh | AKASH SMM PANEL';
   if(logged){const nm=(user.displayName||user.email||'friend').split('@')[0];
     $('heroName').textContent=nm;$('profileName').textContent=nm;
     $('profileEmail').textContent=user.email||'';
-    $('avatarBig').textContent=nm[0].toUpperCase();$('avatarMini').textContent=nm[0].toUpperCase();
+    $('avatarBig').textContent=nm[0].toUpperCase();$('avatarMini').textContent=nm[0].toUpperCase();$('topUsername').textContent=nm;
     renderPlatTiles();}
-  if(logged){try{await loadMe();if(services.length)fillDashboardServices();else await loadPublicServices();
+  if(logged){switchTab(routeFromHash()||'order');try{await loadMe();if(services.length)fillDashboardServices();else await loadPublicServices();
     await loadOrders();await loadDeposits();}catch(e){showMsg(e.message);}}
 }
 async function loadMe(){me=await api('/api/me');
   const b=Number(me.balance).toFixed(2);
-  $('balance').textContent=b;$('statBalance').textContent=b;$('sideBalance').textContent=b;
+  $('balance').textContent=b;$('statBalance').textContent=b;$('sideBalance').textContent=b;$('topBalance').textContent=b;
   $('earnBalance').textContent=b;$('accBalance').textContent=b;
   $('accEmail').textContent=me.email||'';
   if(me.affiliate_code){$('affCode').textContent=me.affiliate_code;$('accAff').textContent=me.affiliate_code;
     $('affLink').value=location.origin+'/?ref='+me.affiliate_code;}}
-const PLAT_TILES=[['all','▦','All','#0ea5e9'],['instagram','◎','Instagram','linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)'],
- ['tiktok','♪','TikTok','#111'],['youtube','▶','YouTube','#ff0000'],['facebook','f','Facebook','#1877f2'],
- ['telegram','✈','Telegram','#229ed9'],['twitter','𝕏','Twitter / X','#000'],['spotify','♫','Spotify','#1db954'],
- ['linkedin','in','LinkedIn','#0a66c2'],['discord','🎮','Discord','#5865f2'],['twitch','🟣','Twitch','#9146ff'],
- ['website','🌐','Website','#0284c7']];
+const PLAT_TILES=[['all',icon('grid'),'All','#0ea5e9'],['instagram',icon('camera'),'Instagram','linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)'],
+ ['tiktok',icon('music'),'TikTok','#111'],['youtube',icon('play'),'YouTube','#ff0000'],['facebook','f','Facebook','#1877f2'],
+ ['telegram',icon('send'),'Telegram','#229ed9'],['twitter','X','Twitter / X','#000'],['spotify',icon('music'),'Spotify','#1db954'],
+ ['linkedin','in','LinkedIn','#0a66c2'],['discord',icon('message'),'Discord','#5865f2'],['twitch',icon('video'),'Twitch','#9146ff'],
+ ['website',icon('globe'),'Website','#0284c7']];
 function renderPlatTiles(){
   $('platGrid').innerHTML=PLAT_TILES.map(t=>`<button class="platTile ${platFilter===t[0]?'on':''}" data-plat="${t[0]}">
     <span class="pi" style="background:${t[3]}">${t[1]}</span>${t[2]}</button>`).join('');
@@ -878,18 +951,62 @@ function fillServiceSelect(){
     ||'<option value="">No service found</option>';
   updateCharge();
 }
+function parseDesc(s){
+  const t=' '+(s.name||'')+' | '+(s.category||'')+' ';
+  const has=re=>re.test(t);
+  // START: explicit ranges / instant / hours in the name
+  let start='0-20 Minutes';
+  const startM=t.match(/start[^0-9a-z]{0,6}(\d+)\s*[-–]\s*(\d+)\s*(min|hour|hr|day)/i)
+    ||t.match(/(\d+)\s*[-–]\s*(\d+)\s*(min|hour|hr)s?\s*(start)?/i);
+  if(has(/instant/i))start='Instant Start';
+  else if(startM)start=startM[1]+'-'+startM[2]+' '+( /min/i.test(startM[3])?'Minutes':/day/i.test(startM[3])?'Days':(startM[2]==='1'?'Hour':'Hours'));
+  else if(has(/\b0\s*[-–]\s*1\s*h/i))start='0-1 Hour';
+  // SPEED: explicit per-day rate, else wording
+  let speed='Fast';
+  const spd=t.match(/([\d.,]+\s*[kKmM]?)\s*(?:\/|per)\s*day/i)||t.match(/speed[^0-9]{0,6}([\d.,]+\s*[kKmM]?)/i);
+  if(spd)speed=spd[1].replace(/\s+/g,'')+'/Day';
+  else if(has(/super\s*fast|very\s*fast|ultra/i))speed='Super Fast';
+  else if(has(/slow/i))speed='Slow & Steady';
+  else if(has(/instant/i))speed='Instant';
+  // REFILL: days / lifetime / none (badge flag is source of truth)
+  let refill=s.refill?'Refill Available':'No Refill';
+  const rf=t.match(/(\d+)\s*days?\s*(?:refill|guarantee)/i)||t.match(/refill[^0-9]{0,8}(\d+)\s*days?/i);
+  if(s.refill&&has(/lifetime/i))refill='Lifetime Refill';
+  else if(s.refill&&rf)refill=rf[1]+' Days Refill';
+  else if(has(/no\s*refill/i))refill='No Refill';
+  // QUALITY: audience/origin wording
+  let quality='Standard Quality';
+  if(has(/\bbot\b/i))quality='Bot Accounts';
+  else if(has(/bangladeshi|\bbd\b|bangladesh/i))quality=has(/real/i)?'Real Bangladeshi (BD)':'Bangladeshi (BD)';
+  else if(has(/real/i)&&has(/\bhq\b|high\s*quality|premium/i))quality='Real + HQ';
+  else if(has(/real/i))quality='Real Profiles';
+  else if(has(/premium/i))quality='Premium';
+  else if(has(/\bhq\b|high\s*quality/i))quality='High Quality';
+  else if(has(/worldwide|global|mixed/i))quality='Worldwide Mixed';
+  else if(has(/non[- ]?drop/i))quality='Non-Drop';
+  // EXTRA specific facts
+  const bits=['ID #'+s.service,'Min '+s.min,'Max '+s.max,
+    '৳'+fmtRate(s.rate_bdt_per_1000)+' / 1000',
+    s.cancel?'Cancel allowed':'Cancel not allowed'];
+  const drop=t.match(/drop[^0-9%]{0,8}([\d.]+\s*%)/i);
+  if(drop)bits.push('Drop ~'+drop[1].replace(/\s+/g,''));
+  if(has(/non[- ]?drop/i))bits.push('Non-drop');
+  if(s.type&&!/default/i.test(s.type))bits.push('Type: '+s.type);
+  return {start,speed,refill,quality,extra:bits.join('  •  ')};
+}
 const currentService=()=>services.find(s=>String(s.service)===$('serviceSelect').value);
 function updateCharge(){const s=currentService();
   const q=parseInt($('quantity').value)||0;
   $('totalQty').textContent=q.toLocaleString();
-  if(!s){$('charge').textContent='৳0';return;}
-  const speed=(s.name.match(/[\d.,]+\s*[KkMm]?\s*\/\s*Days?/i)||[])[0];
-  $('descStart').textContent=/instant/i.test(s.name)?'⏰ Instant Start':'⏰ 0-20 Minutes';
-  $('descSpeed').textContent='🚀 '+(speed||'Fast');
-  $('descRefill').textContent=s.refill?'♻️ Refill Available':'♻️ No Refill';
-  $('descQuality').textContent=/bot/i.test(s.name)?'⭐ Bot Accounts':/real|hq|high quality/i.test(s.name)?'⭐ High Quality':'⭐ Quality';
+  if(!s){$('charge').textContent='৳0.00';$('descExtra').textContent='';return;}
+  const d=parseDesc(s);
+  $('descStart').textContent=d.start;
+  $('descSpeed').textContent=d.speed;
+  $('descRefill').textContent=d.refill;
+  $('descQuality').textContent=d.quality;
+  $('descExtra').innerHTML='<b>'+esc(s.name)+'</b><br>'+esc(d.extra);
   $('minMax').textContent=`Min: ${s.min} - Max: ${s.max}`;
-  $('charge').textContent='৳'+(q?Math.max(0.01,s.rate_bdt_per_1000*q/1000):0).toFixed(2);}
+  $('charge').textContent='৳'+(q?fmtMoney(s.rate_bdt_per_1000*q/1000):'0.00');}
 function fillSvcFilters(){
   const cats=[...new Set(services.map(x=>x.category))].sort();
   const cur=$('svcCatFilter').value;
@@ -903,7 +1020,9 @@ function fillSvcFilters(){
 function filteredServices(){
   const q=($('svcSearch').value||'').toLowerCase();
   const cat=$('svcCatFilter').value, plat=$('svcPlatFilter').value;
+  const favs=favSet();
   return services.filter(x=>
+    (!favOnly||favs.has(String(x.service)))&&
     (!q||(x.service+' '+x.name+' '+x.category).toLowerCase().includes(q))&&
     (!cat||x.category===cat)&&(!plat||platOf(x)[3]===plat));
 }
@@ -913,15 +1032,46 @@ function renderServices(){
   if(svcPage>=pages)svcPage=pages-1; if(svcPage<0)svcPage=0;
   const rows=list.slice(svcPage*SVC_PAGE,(svcPage+1)*SVC_PAGE);
   $('svcCount').textContent='— '+list.length+' services';
-  $('svcBody').innerHTML=rows.map(x=>`<tr><td><span class="pill">#${x.service}</span></td>
-    <td><b>${esc(x.name)}</b> ${x.refill?'<span class="pill ok">Refill</span>':''}${x.cancel?'<span class="pill">Cancel</span>':''}</td>
+  const favs=favSet();
+  $('svcBody').innerHTML=rows.map(x=>`<tr>
+    <td><button class="favBtn ${favs.has(String(x.service))?'on':''}" data-fav="${x.service}" title="Favorite" aria-label="Favorite">${icon('star')}</button></td>
+    <td><span class="pill">#${x.service}</span></td>
+    <td class="svcName">${esc(x.name)} ${x.refill?'<span class="pill ok">Refill</span>':''}${x.cancel?'<span class="pill">Cancel</span>':''}</td>
     <td class="muted">${esc(x.category)}</td><td>${x.min}</td><td>${x.max}</td>
     <td><b>৳${fmtRate(x.rate_bdt_per_1000)}</b></td>
-    <td><button class="btn small" data-order-svc="${x.service}">Order</button></td></tr>`).join('')
-    ||'<tr><td colspan="7">কিছু পাওয়া যায়নি</td></tr>';
+    <td style="white-space:nowrap"><button class="iconBtn" data-detail="${x.service}" title="Detail" aria-label="Detail">${icon('eye','sm')}</button><button class="btn small" data-order-svc="${x.service}">Order</button></td></tr>`).join('')
+    ||'<tr><td colspan="8">কিছু পাওয়া যায়নি</td></tr>';
   $('svcPageInfo').textContent='Page '+(svcPage+1)+' / '+pages;
-  document.querySelectorAll('[data-order-svc]').forEach(b=>b.onclick=()=>orderService(b.dataset.orderSvc));
+  document.querySelectorAll('#svcBody [data-order-svc]').forEach(b=>b.onclick=()=>orderService(b.dataset.orderSvc));
+  document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
+    const on=toggleFav(b.dataset.fav);b.classList.toggle('on',on);
+    if(favOnly)renderServices();});
+  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openSvcDetail(b.dataset.detail));
 }
+let detailSvc=null;
+function openSvcDetail(id){
+  const x=services.find(v=>String(v.service)===String(id));if(!x)return;
+  detailSvc=x;const d=parseDesc(x);
+  $('svcModalTitle').textContent=x.name;
+  $('svcModalCat').textContent=x.category+'  •  ID #'+x.service;
+  const cell=(k,v)=>`<div><small>${k}</small><b>${esc(v)}</b></div>`;
+  $('svcModalGrid').innerHTML=
+    cell('PRICE / 1000','৳'+fmtRate(x.rate_bdt_per_1000))+cell('MIN – MAX',x.min+' – '+x.max)+
+    cell('START',d.start)+cell('SPEED',d.speed)+cell('REFILL',d.refill)+cell('QUALITY',d.quality)+
+    cell('CANCEL',x.cancel?'Allowed':'Not allowed')+cell('TYPE',x.type||'Default');
+  $('svcModalDesc').textContent=d.extra+'. Order করার আগে link public রাখুন, একই link-এ আগের order শেষ না হলে নতুন order দেবেন না।';
+  $('svcModalFav').classList.toggle('ghost',!favSet().has(String(x.service)));
+  $('svcModal').classList.add('open');
+}
+function closeSvcDetail(){$('svcModal').classList.remove('open');}
+$('svcModalClose').onclick=closeSvcDetail;
+$('svcModal').addEventListener('click',e=>{if(e.target===$('svcModal'))closeSvcDetail();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSvcDetail();});
+$('svcModalOrder').onclick=()=>{if(detailSvc){closeSvcDetail();orderService(detailSvc.service);}};
+$('svcModalFav').onclick=()=>{if(!detailSvc)return;const on=toggleFav(detailSvc.service);
+  showMsg(on?'Favorites-এ যোগ হয়েছে':'Favorites থেকে সরানো হয়েছে',true);renderServices();openSvcDetail(detailSvc.service);};
+$('favToggle').onclick=()=>{favOnly=!favOnly;$('favToggle').classList.toggle('on',favOnly);
+  svcPage=0;renderServices();};
 function orderService(id){
   const svc=services.find(x=>String(x.service)===String(id));
   if(!svc)return;
@@ -959,11 +1109,11 @@ function renderOrders(){
   const q=($('orderFilter').value||'').toLowerCase();
   const st=$('orderStatusFilter').value;
   const list=myOrders.filter(o=>
-    (!q||(o.id+' '+o.service_name+' '+o.link).toLowerCase().includes(q))&&
-    (!st||String(o.status).toLowerCase()===st.toLowerCase()));
+    (!q||(o.id+' '+(o.service_id||'')+' '+o.service_name+' '+o.link+' '+o.status).toLowerCase().includes(q))&&
+    (!st||String(o.status).toLowerCase().includes(st)));
   $('ordersBody').innerHTML=list.map(o=>`<tr><td>${o.id}</td><td>${esc(o.service_name)}</td>
     <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.link)}</td>
-    <td>${o.quantity}</td><td>৳${o.charge_bdt}</td><td>${pill(o.status)}</td>
+    <td>${o.quantity}</td><td>৳${fmtMoney(o.charge_bdt)}</td><td>${pill(o.status)}</td>
     <td>${o.remains??'—'}</td>
     <td style="white-space:nowrap">
       <button class="btn small ghost" data-refill="${o.id}">Refill</button>
@@ -974,7 +1124,7 @@ function renderOrders(){
 }
 async function orderAction(id,action){
   try{await api('/api/orders/'+id+'/'+action,{method:'POST'});
-    showMsg(action==='refill'?'Refill request পাঠানো হয়েছে ✅':'Cancel request পাঠানো হয়েছে ✅',true);
+    showMsg(action==='refill'?'Refill request পাঠানো হয়েছে':'Cancel request পাঠানো হয়েছে',true);
     await loadOrders();
   }catch(e){showMsg(e.message);}
 }
@@ -992,10 +1142,15 @@ const TAB_TITLES={order:'New order',services:'Services List',orders:'My Order',f
  earn:'Earn & Rewards',child:'Child panel',affiliates:'Affiliates',api:'API',terms:'Terms',
  notifications:'Notifications',account:'Account'};
 const ALL_TABS=Object.keys(TAB_TITLES);
-function switchTab(name){
+const routeFromHash=()=>{const m=location.hash.match(/^#\/([a-z]+)$/);
+  return m&&ALL_TABS.includes(m[1])?m[1]:null;};
+function switchTab(name,opts={}){
+  if(!ALL_TABS.includes(name))name='order';
   document.querySelectorAll('.sideMenu [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
   ALL_TABS.forEach(n=>{const el=$('tab-'+n);if(el)el.classList.toggle('hidden',n!==name);});
   $('dashTitle').textContent=TAB_TITLES[name]||'New order';
+  document.title=(TAB_TITLES[name]||'New order')+' — SKY SMM';
+  if(opts.push!==false&&location.hash!=='#/'+name)history.pushState(null,'','#/'+name);
   $('sidebar').classList.remove('open');$('sideOverlay').classList.remove('open');
   window.scrollTo({top:0,behavior:'smooth'});
   if(name==='updates'||name==='notifications')loadUpdates().catch(e=>showMsg(e.message));
@@ -1006,7 +1161,9 @@ function switchTab(name){
   if(name==='orders')renderOrders();
 }
 document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
-document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>showMsg(b.dataset.soon+' — শীঘ্রই আসছে 🚀',true));
+const applyHashRoute=()=>{if(!user)return;const r=routeFromHash();if(r)switchTab(r,{push:false});};
+window.addEventListener('hashchange',applyHashRoute);
+window.addEventListener('popstate',applyHashRoute);
 document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{
   $('group-'+b.dataset.group).classList.toggle('hidden');});
 $('sideToggle').onclick=()=>{$('sidebar').classList.toggle('open');$('sideOverlay').classList.toggle('open');};
@@ -1020,7 +1177,7 @@ $('loginBtn').onclick=()=>$('authCard').scrollIntoView({behavior:'smooth',block:
 $('logoutBtn').onclick=async()=>{await signOut(auth);};
 $('googleBtn').onclick=async()=>{
   $('googleBtn').disabled=true;
-  try{await signInWithPopup(auth,new GoogleAuthProvider());showMsg('স্বাগতম! ✅',true);}
+  try{await signInWithPopup(auth,new GoogleAuthProvider());showMsg('স্বাগতম!',true);}
   catch(e){showMsg(e.code==='auth/unauthorized-domain'
     ?'এই domain Firebase-এ authorized নয় — আমাদের জানান ('+location.hostname+')'
     :'Google login হয়নি: '+e.message);}
@@ -1032,7 +1189,7 @@ $('emailLinkBtn').onclick=async()=>{
   try{
     await sendSignInLinkToEmail(auth,email,{url:location.origin+'/',handleCodeInApp:true});
     localStorage.setItem('smmEmail',email);
-    showMsg('✅ Login link আপনার mail-এ পাঠানো হয়েছে। Inbox/Spam দেখে link-এ click করুন।',true);
+    showMsg('Login link আপনার mail-এ পাঠানো হয়েছে। Inbox/Spam দেখে link-এ click করুন।',true);
   }catch(e){showMsg('Mail পাঠানো যায়নি: '+e.message);}
   finally{$('emailLinkBtn').disabled=false;}};
 $('catSelect').onchange=fillServiceSelect;
@@ -1048,13 +1205,13 @@ $('orderStatusFilter').onchange=renderOrders;
 $('placeOrder').onclick=async()=>{$('placeOrder').disabled=true;
   try{const d=await api('/api/order',{method:'POST',body:JSON.stringify({
       service:$('serviceSelect').value,link:$('link').value.trim(),quantity:$('quantity').value})});
-    showMsg(`অর্ডার হয়ে গেছে ✅ Order #${d.order_id}, খরচ ৳${d.charge_bdt}`,true);
+    showMsg(`অর্ডার হয়ে গেছে Order #${d.order_id}, খরচ ৳${d.charge_bdt}`,true);
     await loadMe();await loadOrders();
   }catch(e){showMsg(e.message);}finally{$('placeOrder').disabled=false;}};
 $('refreshOrders').onclick=async()=>{
-  try{await api('/api/orders/refresh',{method:'POST'});await loadOrders();showMsg('Status update হয়েছে ✅',true);}
+  try{await api('/api/orders/refresh',{method:'POST'});await loadOrders();showMsg('Status update হয়েছে',true);}
   catch(e){showMsg(e.message);}};
-$('copyBkash').onclick=()=>{navigator.clipboard.writeText(cfg.bkash_number);showMsg('bKash নম্বর কপি হয়েছে ✅',true);};
+$('copyBkash').onclick=()=>{navigator.clipboard.writeText(cfg.bkash_number);showMsg('bKash নম্বর কপি হয়েছে',true);};
 $('submitDeposit').onclick=async()=>{$('submitDeposit').disabled=true;
   try{const d=await api('/api/deposit',{method:'POST',body:JSON.stringify({
       amount:$('depAmount').value,sender_number:$('depSender').value.trim(),trx_id:$('depTrx').value.trim()})});
@@ -1064,7 +1221,7 @@ $('submitDeposit').onclick=async()=>{$('submitDeposit').disabled=true;
 // ---- updates / notifications ----
 async function loadUpdates(){
   const d=await api('/api/updates');
-  const html=d.updates.map(u=>`<div class="updateRow"><span class="ic">${u.icon}</span>
+  const html=d.updates.map(u=>`<div class="updateRow"><span class="ic">${icon(u.icon||'bell')}</span>
     <div><div>${esc(u.text)}</div><small class="muted">${new Date(u.at).toLocaleString()}</small></div></div>`).join('')
     ||'<p class="muted" style="padding:14px 0">এখনো কোনো update নেই — order/deposit করলেই এখানে দেখা যাবে।</p>';
   $('updatesList').innerHTML=html;$('notifList').innerHTML=html;
@@ -1076,7 +1233,7 @@ async function loadTickets(){
   try{const d=await api('/api/tickets');tickets=d.tickets;missing=!!d.table_missing;}
   catch(e){missing=true;}
   if(missing)tickets=localTickets();
-  $('ticketList').innerHTML=(missing?'<p class="muted" style="margin-bottom:12px">⚠ Ticket system setup বাকি — আপনার ticket এই ফোনেই save হচ্ছে, জরুরি হলে Telegram-এ জানান।</p>':'')+
+  $('ticketList').innerHTML=(missing?'<p class="muted" style="margin-bottom:12px">Ticket system setup বাকি — আপনার ticket এই ফোনেই save হচ্ছে, জরুরি হলে Telegram-এ জানান।</p>':'')+
     (tickets.map(t=>`<div class="ticket">
       <div class="row"><b style="flex:1">#${t.id} ${esc(t.subject)}</b>${pill(t.status)}</div>
       <p class="muted" style="margin-top:8px;line-height:1.6">${esc(t.message)}</p>
@@ -1090,7 +1247,7 @@ async function loadTickets(){
   document.querySelectorAll('[data-reply]').forEach(b=>b.onclick=async()=>{
     const msg=$('reply-'+b.dataset.reply).value.trim();if(!msg)return;
     try{await api('/api/tickets/'+b.dataset.reply+'/reply',{method:'POST',body:JSON.stringify({message:msg})});
-      showMsg('Reply পাঠানো হয়েছে ✅',true);await loadTickets();
+      showMsg('Reply পাঠানো হয়েছে',true);await loadTickets();
     }catch(e){showMsg(e.message);}});
 }
 $('submitTicket').onclick=async()=>{
@@ -1099,7 +1256,7 @@ $('submitTicket').onclick=async()=>{
   $('submitTicket').disabled=true;
   try{
     await api('/api/tickets',{method:'POST',body:JSON.stringify({subject,message})});
-    showMsg('Ticket পাঠানো হয়েছে ✅ Support শীঘ্রই উত্তর দেবে',true);
+    showMsg('Ticket পাঠানো হয়েছে Support শীঘ্রই উত্তর দেবে',true);
     $('ticketSubject').value='';$('ticketMessage').value='';await loadTickets();
   }catch(e){
     if(/table|setup/i.test(e.message)){
@@ -1118,7 +1275,7 @@ async function loadStats(){
   $('stPending').textContent=d.pending;$('stSpend').textContent=Number(d.total_spend).toFixed(2);
   $('statsFeed').innerHTML=(d.recent_completed||[]).map(o=>{
     const pl=platOf({category:o.service_name,name:o.service_name});
-    return `<div class="updateRow"><span class="ic">✅</span><div>
+    return `<div class="updateRow"><span class="ic">${icon('check')}</span><div>
       <div><b>${esc(o.service_name)}</b></div>
       <small class="muted">Qty ${o.quantity} • ${new Date(o.updated_at).toLocaleString()}</small></div></div>`;}).join('')
     ||'<p class="muted" style="padding:14px 0">এখনো completed order নেই — প্রথম order complete হলেই এখানে দেখা যাবে।</p>';
@@ -1133,9 +1290,9 @@ $('submitMass').onclick=async()=>{
   try{
     const d=await api('/api/mass-order',{method:'POST',body:JSON.stringify({lines})});
     $('massResults').innerHTML=d.results.map(r=>r.ok
-      ?`<div class="updateRow"><span class="ic">✅</span><div>Line ${r.line}: Order #${r.order_id} — ৳${r.charge_bdt}</div></div>`
-      :`<div class="updateRow"><span class="ic">❌</span><div>Line ${r.line}: ${esc(r.error)}</div></div>`).join('');
-    showMsg('Mass order শেষ ✅',true);await loadMe();await loadOrders();
+      ?`<div class="updateRow"><span class="ic">${icon('check')}</span><div>Line ${r.line}: Order #${r.order_id} — ৳${r.charge_bdt}</div></div>`
+      :`<div class="updateRow"><span class="ic">${icon('x')}</span><div>Line ${r.line}: ${esc(r.error)}</div></div>`).join('');
+    showMsg('Mass order শেষ',true);await loadMe();await loadOrders();
   }catch(e){showMsg(e.message);}finally{$('submitMass').disabled=false;}
 };
 // ---- api key ----
@@ -1143,7 +1300,7 @@ document.querySelectorAll('.apiBase').forEach(e=>e.textContent=location.origin);
 async function loadApiKey(){
   const d=await api('/api/apikey');
   $('apiKeyBox').innerHTML=d.table_missing
-    ?'⚠ API key system setup বাকি (tickets.sql চালাতে হবে)।'
+    ?'API key system setup বাকি (tickets.sql চালাতে হবে)।'
     :d.has_key?`চালু key: <b>${esc(d.key_prefix)}</b> (তৈরি: ${new Date(d.created_at).toLocaleDateString()}${d.last_used_at?', শেষ ব্যবহার: '+new Date(d.last_used_at).toLocaleString():''})`
     :'এখনো কোনো key নেই — নিচের button-এ তৈরি করুন।';
 }
@@ -1151,7 +1308,7 @@ $('genApiKey').onclick=async()=>{
   if(!confirm('নতুন key তৈরি করলে পুরনো key বন্ধ হয়ে যাবে। চালিয়ে যাবেন?'))return;
   try{const d=await api('/api/apikey',{method:'POST'});
     $('apiKeyBox').innerHTML='আপনার নতুন key (এখনই copy করুন):<div class="codeBox" style="margin-top:10px">'+esc(d.api_key)+'</div>';
-    showMsg('API key তৈরি হয়েছে ✅',true);
+    showMsg('API key তৈরি হয়েছে',true);
   }catch(e){showMsg(e.message);}
 };
 $('revokeApiKey').onclick=async()=>{
@@ -1160,7 +1317,7 @@ $('revokeApiKey').onclick=async()=>{
   catch(e){showMsg(e.message);}
 };
 // ---- affiliates / account / quick amounts ----
-$('copyAff').onclick=()=>{navigator.clipboard.writeText($('affLink').value);showMsg('Invite link কপি হয়েছে ✅',true);};
+$('copyAff').onclick=()=>{navigator.clipboard.writeText($('affLink').value);showMsg('Invite link কপি হয়েছে',true);};
 $('accLogout').onclick=async()=>{await signOut(auth);};
 $('quickAmounts').innerHTML=[50,100,200,500,1000,2000].map(a=>
   `<button type="button" data-quick="${a}">৳${a}</button>`).join('');

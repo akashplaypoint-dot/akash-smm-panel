@@ -470,13 +470,13 @@ app.get('/api/updates', requireUser, async (req, res) => {
       supabaseAdmin.from('smm_orders').select('*').eq('user_id', req.user.id)
         .order('created_at', { ascending: false }).limit(10),
     ]);
-    for (const d of deps || []) items.push({ at: d.reviewed_at || d.created_at, icon: '💳',
+    for (const d of deps || []) items.push({ at: d.reviewed_at || d.created_at, icon: 'card',
       text: `Deposit ৳${d.amount_bdt} — ${d.status}` });
-    for (const o of ords || []) items.push({ at: o.updated_at || o.created_at, icon: '📦',
+    for (const o of ords || []) items.push({ at: o.updated_at || o.created_at, icon: 'package',
       text: `Order #${o.id} (${o.service_name}) — ${o.status}` });
     const { data: tickets } = await supabaseAdmin.from('smm_tickets').select('*')
       .eq('user_id', req.user.id).order('updated_at', { ascending: false }).limit(10);
-    for (const t of tickets || []) items.push({ at: t.updated_at || t.created_at, icon: '🎧',
+    for (const t of tickets || []) items.push({ at: t.updated_at || t.created_at, icon: 'headset',
       text: `Support ticket #${t.id}: ${t.subject} — ${t.status}` });
   } catch (_) { /* partial */ }
   items.sort((a, b) => new Date(b.at) - new Date(a.at));
