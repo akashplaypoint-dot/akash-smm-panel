@@ -1,0 +1,1 @@
+{"dependencies":{"@supabase/supabase-js":"^2.45.0","express":"^4.19.2"},"description":"AKASH SMM Panel — reseller panel powered by BD SMM Panel API, manual bKash deposits","engines":{"node":">=18"},"main":"server.js","name":"akash-smm-panel","scripts":{"check":"node --check server.js","start":"node server.js"},"version":"1.0.0"}

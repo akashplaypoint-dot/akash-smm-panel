@@ -1,0 +1,310 @@
+'use strict';
+/*
+ * AKASH SMM Panel — backend
+ * - BD SMM Panel API key lives ONLY in server env (BDSMM_API_KEY), never sent to browser.
+ * - Supabase service_role key also server-only. Browser only gets URL + anon key.
+ * - Balance changes are atomic via Postgres functions (setup.sql).
+ */
+const path = require('path');
+const express = require('express');
+
+const PORT = process.env.PORT || 3000;
+const BDSMM_API_KEY = process.env.BDSMM_API_KEY || '';
+const BDSMM_API_URL = process.env.BDSMM_API_URL || 'https://bdsmmpanel.com/api/v2';
+const MARKUP_PERCENT = parseFloat(process.env.MARKUP_PERCENT || '30');
+const USD_BDT_RATE = parseFloat(process.env.USD_BDT_RATE || '120');
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
+  .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const BKASH_NUMBER = process.env.BKASH_NUMBER || '01XXXXXXXXX';
+
+let supabaseAdmin = null;
+if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+  const { createClient } = require('@supabase/supabase-js');
+  supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+}
+
+const app = express();
+app.use(express.json({ limit: '64kb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+const round2 = (n) => Math.round(n * 100) / 100;
+// Upstream rate is USD per 1000. Selling price in BDT per 1000:
+const sellRateBdt = (rateUsd) => round2(parseFloat(rateUsd) * (1 + MARKUP_PERCENT / 100) * USD_BDT_RATE);
+const chargeBdt = (rateUsd, qty) => round2((sellRateBdt(rateUsd) * qty) / 1000);
+
+async function upstream(params) {
+  if (!BDSMM_API_KEY) {
+    const e = new Error('BDSMM_API_KEY is not set on the server');
+    e.code = 'NO_API_KEY';
+    throw e;
+  }
+  const body = new URLSearchParams({ key: BDSMM_API_KEY, ...params });
+  const res = await fetch(BDSMM_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body,
+  });
+  const data = await res.json().catch(() => null);
+  if (!data) throw new Error('Upstream API returned an unreadable response');
+  if (data.error) throw new Error(String(data.error));
+  return data;
+}
+
+// ---- service list cache (5 min) ----
+let servicesCache = { at: 0, list: null };
+async function getServices() {
+  if (servicesCache.list && Date.now() - servicesCache.at < 5 * 60 * 1000) return servicesCache.list;
+  const raw = await upstream({ action: 'services' });
+  const list = (Array.isArray(raw) ? raw : []).map((s) => ({
+    service: s.service,
+    name: s.name,
+    category: s.category || 'Other',
+    type: s.type || 'Default',
+    min: parseInt(s.min, 10) || 1,
+    max: parseInt(s.max, 10) || 0,
+    refill: !!s.refill,
+    cancel: !!s.cancel,
+    rate_bdt_per_1000: sellRateBdt(s.rate),
+    _rate_usd: parseFloat(s.rate), // server-side only, stripped before sending
+  }));
+  servicesCache = { at: Date.now(), list };
+  return list;
+}
+
+// ---- auth ----
+async function requireUser(req, res, next) {
+  try {
+    if (!supabaseAdmin) return res.status(503).json({ error: 'Server is not configured yet (Supabase env missing)' });
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'Login required' });
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    if (error || !data.user) return res.status(401).json({ error: 'Session expired, login again' });
+    req.user = data.user;
+    // ensure profile row exists
+    const isAdmin = ADMIN_EMAILS.includes((data.user.email || '').toLowerCase());
+    const { data: profile, error: pErr } = await supabaseAdmin
+      .from('smm_profiles')
+      .upsert({ id: data.user.id, email: data.user.email, is_admin: isAdmin }, { onConflict: 'id' })
+      .select()
+      .single();
+    if (pErr) throw pErr;
+    req.profile = profile;
+    req.isAdmin = isAdmin || profile.is_admin;
+    next();
+  } catch (err) {
+    console.error('auth error', err.message);
+    res.status(500).json({ error: 'Auth check failed' });
+  }
+}
+function requireAdmin(req, res, next) {
+  if (!req.isAdmin) return res.status(403).json({ error: 'Admin only' });
+  next();
+}
+
+// ---- public ----
+app.get('/api/health', (req, res) => {
+  res.json({
+    ok: true,
+    service: 'akash-smm-panel',
+    configured: {
+      bdsmmpanel_api_key: !!BDSMM_API_KEY,
+      supabase: !!supabaseAdmin,
+    },
+    markup_percent: MARKUP_PERCENT,
+  });
+});
+
+app.get('/api/config', (req, res) => {
+  res.json({
+    supabase_url: SUPABASE_URL,
+    supabase_anon_key: SUPABASE_ANON_KEY,
+    bkash_number: BKASH_NUMBER,
+    currency: 'BDT',
+  });
+});
+
+app.get('/api/services', async (req, res) => {
+  try {
+    const list = await getServices();
+    res.json({ services: list.map(({ _rate_usd, ...rest }) => rest) });
+  } catch (err) {
+    const status = err.code === 'NO_API_KEY' ? 503 : 502;
+    res.status(status).json({ error: err.code === 'NO_API_KEY' ? 'Panel API key not configured yet' : err.message });
+  }
+});
+
+// ---- user ----
+app.get('/api/me', requireUser, (req, res) => {
+  res.json({ email: req.profile.email, balance: Number(req.profile.balance), is_admin: req.isAdmin });
+});
+
+app.post('/api/order', requireUser, async (req, res) => {
+  try {
+    const serviceId = parseInt(req.body.service, 10);
+    const quantity = parseInt(req.body.quantity, 10);
+    const link = String(req.body.link || '').trim();
+    if (!serviceId || !quantity || !/^https?:\/\/.+/i.test(link)) {
+      return res.status(400).json({ error: 'Service, quantity and a valid link are required' });
+    }
+    const service = (await getServices()).find((s) => Number(s.service) === serviceId);
+    if (!service) return res.status(400).json({ error: 'Service not found' });
+    if (quantity < service.min || (service.max && quantity > service.max)) {
+      return res.status(400).json({ error: `Quantity must be between ${service.min} and ${service.max}` });
+    }
+    const charge = chargeBdt(service._rate_usd, quantity);
+    if (Number(req.profile.balance) < charge) {
+      return res.status(402).json({ error: `Insufficient balance. Need ৳${charge}, you have ৳${req.profile.balance}. Add funds first.` });
+    }
+    // Deduct first (atomic), refund if upstream rejects.
+    const { data: newBalance, error: dErr } = await supabaseAdmin.rpc('smm_deduct_balance', {
+      p_user: req.user.id, p_amount: charge,
+    });
+    if (dErr) throw dErr;
+    if (newBalance === null) return res.status(402).json({ error: 'Insufficient balance' });
+
+    let upstreamOrder;
+    try {
+      const out = await upstream({ action: 'add', service: serviceId, link, quantity });
+      upstreamOrder = out.order;
+      if (!upstreamOrder) throw new Error('Upstream did not return an order id');
+    } catch (err) {
+      await supabaseAdmin.rpc('smm_add_balance', { p_user: req.user.id, p_amount: charge });
+      return res.status(502).json({ error: `Order failed upstream, balance refunded: ${err.message}` });
+    }
+
+    const { data: order, error: oErr } = await supabaseAdmin
+      .from('smm_orders')
+      .insert({
+        user_id: req.user.id,
+        upstream_order_id: upstreamOrder,
+        service_id: serviceId,
+        service_name: service.name,
+        link, quantity, charge_bdt: charge, status: 'Pending',
+      })
+      .select().single();
+    if (oErr) console.error('order insert failed (upstream order exists)', upstreamOrder, oErr.message);
+    res.json({ ok: true, order_id: order ? order.id : null, upstream_order_id: upstreamOrder, charge_bdt: charge, balance: Number(newBalance) });
+  } catch (err) {
+    console.error('order error', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/orders', requireUser, async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('smm_orders').select('*').eq('user_id', req.user.id)
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ orders: data });
+});
+
+// Refresh statuses of my unfinished orders from upstream
+app.post('/api/orders/refresh', requireUser, async (req, res) => {
+  try {
+    const { data: mine } = await supabaseAdmin
+      .from('smm_orders').select('*').eq('user_id', req.user.id)
+      .not('status', 'in', '("Completed","Canceled","Cancelled")')
+      .not('upstream_order_id', 'is', null).limit(100);
+    if (!mine || !mine.length) return res.json({ updated: 0 });
+    const ids = mine.map((o) => o.upstream_order_id).join(',');
+    const statuses = await upstream({ action: 'status', orders: ids });
+    let updated = 0;
+    for (const o of mine) {
+      const st = statuses[String(o.upstream_order_id)];
+      if (!st || st.error) continue;
+      await supabaseAdmin.from('smm_orders').update({
+        status: st.status || o.status,
+        start_count: st.start_count != null ? parseInt(st.start_count, 10) : o.start_count,
+        remains: st.remains != null ? parseInt(st.remains, 10) : o.remains,
+        updated_at: new Date().toISOString(),
+      }).eq('id', o.id);
+      updated++;
+    }
+    res.json({ updated });
+  } catch (err) {
+    res.status(err.code === 'NO_API_KEY' ? 503 : 502).json({ error: err.message });
+  }
+});
+
+app.post('/api/deposit', requireUser, async (req, res) => {
+  const amount = round2(parseFloat(req.body.amount));
+  const sender = String(req.body.sender_number || '').trim();
+  const trx = String(req.body.trx_id || '').trim().toUpperCase();
+  if (!amount || amount < 10) return res.status(400).json({ error: 'Minimum deposit ৳10' });
+  if (!/^01[3-9]\d{8}$/.test(sender)) return res.status(400).json({ error: 'Enter your bKash sender number (01XXXXXXXXX)' });
+  if (!/^[A-Z0-9]{6,20}$/.test(trx)) return res.status(400).json({ error: 'Enter the bKash Transaction ID (TrxID)' });
+  const { data, error } = await supabaseAdmin
+    .from('smm_deposits')
+    .insert({ user_id: req.user.id, amount_bdt: amount, sender_number: sender, trx_id: trx })
+    .select().single();
+  if (error) {
+    if (String(error.message).includes('duplicate')) return res.status(409).json({ error: 'This TrxID was already submitted' });
+    return res.status(500).json({ error: error.message });
+  }
+  res.json({ ok: true, deposit: data, message: 'Deposit request received. Balance will be added after admin approval.' });
+});
+
+app.get('/api/deposits', requireUser, async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('smm_deposits').select('*').eq('user_id', req.user.id)
+    .order('created_at', { ascending: false }).limit(50);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ deposits: data });
+});
+
+// ---- admin ----
+app.get('/api/admin/deposits', requireUser, requireAdmin, async (req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('smm_deposits')
+    .select('*, smm_profiles(email)')
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ deposits: data });
+});
+
+app.post('/api/admin/deposits/:id/:action', requireUser, requireAdmin, async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const action = req.params.action;
+  if (!['approve', 'reject'].includes(action)) return res.status(400).json({ error: 'Unknown action' });
+  const { data: dep, error } = await supabaseAdmin.from('smm_deposits').select('*').eq('id', id).single();
+  if (error || !dep) return res.status(404).json({ error: 'Deposit not found' });
+  if (dep.status !== 'pending') return res.status(409).json({ error: `Already ${dep.status}` });
+  const newStatus = action === 'approve' ? 'approved' : 'rejected';
+  // Claim it first so double-clicks can't credit twice
+  const { data: claimed, error: cErr } = await supabaseAdmin
+    .from('smm_deposits')
+    .update({ status: newStatus, reviewed_by: req.profile.email, reviewed_at: new Date().toISOString() })
+    .eq('id', id).eq('status', 'pending').select().single();
+  if (cErr || !claimed) return res.status(409).json({ error: 'Already reviewed' });
+  if (action === 'approve') {
+    const { error: bErr } = await supabaseAdmin.rpc('smm_add_balance', {
+      p_user: dep.user_id, p_amount: dep.amount_bdt,
+    });
+    if (bErr) return res.status(500).json({ error: `Approved but balance credit failed: ${bErr.message}` });
+  }
+  res.json({ ok: true, deposit: claimed });
+});
+
+app.get('/api/admin/overview', requireUser, requireAdmin, async (req, res) => {
+  try {
+    let upstreamBalance = null;
+    try { upstreamBalance = await upstream({ action: 'balance' }); } catch (_) { /* show null */ }
+    const [{ count: users }, { count: orders }, { count: pending }] = await Promise.all([
+      supabaseAdmin.from('smm_profiles').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('smm_orders').select('*', { count: 'exact', head: true }),
+      supabaseAdmin.from('smm_deposits').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+    ]);
+    res.json({ users, orders, pending_deposits: pending, upstream_balance: upstreamBalance });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+app.listen(PORT, () => console.log(`AKASH SMM Panel running on port ${PORT}`));
