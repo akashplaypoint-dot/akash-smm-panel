@@ -126,6 +126,93 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
  .bottomNav button{flex:1;background:none;border:0;padding:9px 2px;font-weight:800;color:var(--muted);border-radius:12px;font-size:12px}
  .bottomNav button.on{background:#e0f2fe;color:var(--blue2)}
  .trustRow{grid-template-columns:repeat(3,1fr)}.trust b{font-size:16px}}
+/* dashboard — bdsmmpanel-style */
+#dashboard{background:#eaf4fb;min-height:100vh}
+.dashTop{position:sticky;top:0;z-index:45;background:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;box-shadow:0 2px 12px #0284c714}
+.collapseBtn{width:38px;height:38px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue2);font-size:20px;cursor:pointer;flex:none}
+.dashTitle{color:var(--blue2);font-weight:800;font-size:17px}
+.topIcon{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--blue2);font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none}
+#avatarMini{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;display:grid;place-items:center;font-weight:900}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:264px;background:#fff;z-index:60;padding:18px 14px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;box-shadow:8px 0 30px #0284c726}
+.sidebar.open{transform:none}
+.sideOverlay{display:none;position:fixed;inset:0;background:#0b2c4755;z-index:55}
+.sideOverlay.open{display:block}
+@media(min-width:1000px){.sidebar{transform:none;box-shadow:none;border-right:1px solid var(--line)}
+ .dashMain{margin-left:264px}.sideOverlay{display:none!important}}
+.profileCard{background:#f0f9ff;border:1px solid var(--line);border-radius:18px;padding:18px 14px;text-align:center;margin:16px 0}
+.avatarWrap{position:relative;width:66px;margin:auto}
+#avatarBig{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:900}
+.crown{position:absolute;top:-8px;right:-8px;font-size:19px}
+.pName{font-weight:900;margin-top:10px;overflow:hidden;text-overflow:ellipsis}
+.pEmail{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;margin-bottom:13px}
+.balancePill{width:100%;background:linear-gradient(180deg,#38bdf8,var(--blue2));color:#fff;border:0;border-radius:999px;padding:12px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.balancePill .plus{margin-left:auto;font-weight:900}
+.levelRow{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin:14px 2px 6px}
+.levelRow b{color:var(--blue2)}
+.levelBar{height:7px;background:#dbeafe;border-radius:99px;overflow:hidden}
+.levelBar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.sideMenu button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-radius:12px;font-weight:700;color:var(--ink);cursor:pointer;font-size:15px}
+.sideMenu button.on{background:linear-gradient(180deg,#38bdf8,var(--blue2));color:#fff}
+.sideMenu .mi{width:34px;height:34px;border-radius:10px;background:#e0f2fe;display:grid;place-items:center;flex:none}
+.sideMenu button.on .mi{background:#ffffff33}
+.redBadge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px}
+.chev{margin-left:auto;color:var(--muted)}
+.groupKids{margin:2px 0 6px 22px;border-left:2px solid var(--line);padding-left:10px}
+.groupKids button{border:1px solid var(--line);margin:5px 0;padding:9px 12px;font-size:14px}
+.dashMain{max-width:980px;margin-right:auto;padding:18px 16px 60px}
+@media(min-width:1000px){.dashMain{margin-left:calc(264px + max(0px,(100vw - 264px - 980px)/2))}}
+.heroCard{background:linear-gradient(120deg,#22b8f0,#0277bd);border-radius:22px;padding:30px 26px;color:#fff;margin-bottom:16px;box-shadow:0 14px 30px #0284c73d;background-image:radial-gradient(#ffffff2e 1.6px,transparent 1.6px),linear-gradient(120deg,#22b8f0,#0277bd);background-size:22px 22px,cover}
+.heroPill{background:#ffffff2e;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px}
+.heroCard h2{font-size:clamp(24px,5vw,36px);margin:16px 0 8px}
+.heroCard p{color:#e0f2fe}
+.heroBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.heroWhite{background:#fff;color:var(--blue2);border:0;padding:12px 20px;border-radius:12px;font-weight:800;cursor:pointer}
+.heroGhost{background:#ffffff22;color:#fff;border:1px solid #ffffff88;padding:12px 20px;border-radius:12px;font-weight:800;cursor:pointer}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px}
+@media(min-width:760px){.statGrid{grid-template-columns:repeat(4,1fr)}}
+.statCard{position:relative;background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 22px #0284c70d}
+.statCard small{display:block;color:var(--muted);margin:10px 0 3px}
+.statCard b{font-size:22px}
+.statIc{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.statIc.blue{background:#e0f2fe}.statIc.green{background:#dcfce7}.statIc.purple{background:#f3e8ff}.statIc.orange{background:#fef3c7}
+.statPlus{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-weight:900;cursor:pointer}
+.dashCard{border-radius:20px}
+.jumpHead{font-size:12px;letter-spacing:1.6px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:15px}
+.jumpHead .dot{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.platGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+@media(min-width:760px){.platGrid{grid-template-columns:repeat(6,1fr)}}
+.platTile{background:#eef6fc;border:1px solid var(--line);border-radius:15px;padding:15px 4px 11px;text-align:center;cursor:pointer;font-weight:700;font-size:12px;color:var(--ink)}
+.platTile .pi{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 7px;border-radius:11px;color:#fff;font-weight:900;font-size:17px}
+.platTile.on{background:linear-gradient(180deg,#38bdf8,var(--blue2));color:#fff}
+.platTile.on .pi{background:#ffffff33!important}
+.searchRow{display:flex;gap:10px;align-items:center;background:#f1f7fc;border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;margin-bottom:8px}
+.searchRow input{border:0;background:transparent;outline:none!important;padding:11px 4px}
+.stepHead{display:flex;align-items:center;gap:11px;margin:22px 0 11px;flex-wrap:wrap}
+.stepNo{width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#38bdf8,var(--blue2));color:#fff;display:grid;place-items:center;font-weight:900;flex:none}
+.stepHead b{font-size:17px}.stepHead small{color:var(--muted)}
+.descPanel{background:#eef6fc;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.descGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.descGrid small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;font-weight:800;margin-bottom:4px}
+.descGrid span{font-weight:700}
+.descPanel p{color:var(--muted);margin-top:7px;line-height:1.55}
+.fldLabel{color:var(--ink);font-size:15px;margin-top:20px}
+.minMax{color:var(--muted);display:block;margin-top:7px}
+.summaryPanel{background:#e8f5fd;border-radius:16px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.summaryPanel small{color:var(--muted);font-size:11px;letter-spacing:1px;font-weight:800}
+.summaryPanel b{font-size:30px;display:block}
+.chargeBox{text-align:right;min-width:150px}
+.chargeField{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:900;font-size:18px;margin-top:5px}
+.submitBtn{width:100%;margin-top:18px;padding:15px;font-size:16px}
+.cardTitle{font-size:19px}
+.linkGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.linkGrid>div{background:#f4fafd;border:1px solid var(--line);border-radius:15px;padding:16px}
+.linkGrid p{color:var(--muted);margin-top:5px;font-size:14px}
+.viewAll{background:none;border:0;color:var(--blue2);font-weight:800;cursor:pointer}
+.topRow{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #eef6fc}
+.topRow .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topRow .sub{color:var(--muted);font-size:13px}
+.topScore{text-align:right;flex:none}.topScore b{font-size:19px}.topScore small{display:block;color:var(--green);font-weight:700}
+.notes{margin:13px 0 0 18px;color:var(--muted);line-height:2}
 </style>
 </head>
 <body>
@@ -243,81 +330,183 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
   </div>
 </div>
 
-<!-- ============ DASHBOARD (after login) ============ -->
+<!-- ============ DASHBOARD (after login) — bdsmmpanel-style New Order ============ -->
 <div id="dashboard" class="hidden">
-  <div class="layout">
-    <aside>
-      <button data-tab="order" class="on">🛒 New Order</button>
-      <button data-tab="services">📋 Services</button>
-      <button data-tab="orders">📦 My Orders</button>
-      <button data-tab="funds">💳 Add Funds</button>
-    </aside>
-    <main>
-      <div id="tab-order">
-        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:16px">
-          <div class="stat"><b>৳<span id="statBalance">0</span></b><small>আপনার Balance</small></div>
-          <div class="stat"><b id="statServices">—</b><small>সার্ভিস আছে</small></div>
-          <div class="stat"><b id="statOrders">—</b><small>মোট অর্ডার</small></div>
-        </div>
-        <div class="card">
-          <h2>🛒 New Order</h2>
-          <label>Category</label><select id="catSelect"></select>
-          <label>Service</label><select id="serviceSelect"></select>
-          <p class="muted" id="serviceInfo" style="margin-top:8px"></p>
-          <label>Link (পেজ / প্রোফাইল / ভিডিওর লিংক)</label>
-          <input id="link" placeholder="https://facebook.com/yourpage">
-          <label>Quantity (পরিমাণ)</label>
-          <input id="quantity" type="number" min="1" placeholder="1000">
-          <p style="margin:16px 0;font-size:18px">মোট খরচ: <b id="charge">৳0</b></p>
-          <button id="placeOrder" class="btn" style="width:100%">অর্ডার করুন</button>
-        </div>
-      </div>
-      <div id="tab-services" class="hidden">
-        <div class="card">
-          <h2>📋 সব সার্ভিস ও দাম</h2>
-          <label>Search</label><input id="svcSearch" placeholder="facebook followers, youtube views...">
-          <div class="svc-grid" id="svcGrid"></div>
-        </div>
-      </div>
-      <div id="tab-orders" class="hidden">
-        <div class="card">
-          <div class="row"><h2 style="flex:1">📦 আমার অর্ডার</h2>
-          <button id="refreshOrders" class="btn small ghost">↻ Status Refresh</button></div>
-          <div style="overflow-x:auto;margin-top:14px"><table>
-            <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th></tr></thead>
-            <tbody id="ordersBody"></tbody>
-          </table></div>
-        </div>
-      </div>
-      <div id="tab-funds" class="hidden">
-        <div class="bkash">
-          <div>প্রথমে এই bKash নম্বরে <b>Send Money</b> করুন</div>
-          <div class="num" id="bkashNumber">01719411980</div>
-          <button class="btn small ghost" id="copyBkash">নম্বর কপি করুন</button>
-        </div>
-        <div class="card" style="margin-top:16px">
-          <h2>টাকা পাঠানোর পর এখানে তথ্য দিন</h2>
-          <label>পরিমাণ (৳)</label><input id="depAmount" type="number" min="10" placeholder="100">
-          <label>আপনার bKash নম্বর</label><input id="depSender" placeholder="01XXXXXXXXX">
-          <label>Transaction ID (TrxID)</label><input id="depTrx" placeholder="যেমন: 9HX7K2LMNP">
-          <div style="height:16px"></div>
-          <button id="submitDeposit" class="btn" style="width:100%">Deposit Request পাঠান</button>
-          <p class="muted" style="margin-top:10px">যাচাই করে approve করলেই balance যোগ হবে।</p>
-        </div>
-        <div class="card"><h2>আমার Deposit</h2>
-          <div style="overflow-x:auto;margin-top:12px"><table>
-            <thead><tr><th>পরিমাণ</th><th>TrxID</th><th>Status</th><th>তারিখ</th></tr></thead>
-            <tbody id="depBody"></tbody></table></div>
-        </div>
-      </div>
-    </main>
+  <div class="dashTop">
+    <button id="sideToggle" class="collapseBtn" aria-label="Menu">‹</button>
+    <span class="dashTitle" id="dashTitle">New order</span>
+    <div class="sp"></div>
+    <button class="topIcon" data-tab="funds" title="Add funds">＋</button>
+    <a class="topIcon" href="https://t.me/akashexpress" target="_blank" rel="noopener" title="Telegram">✈</a>
+    <button class="topIcon" data-tab="funds" title="Balance">👛</button>
+    <button class="topIcon" id="avatarBtn" title="Account"><span id="avatarMini">A</span></button>
   </div>
-  <nav class="bottomNav">
-    <button data-tab="order" class="on">🛒<br>Order</button>
-    <button data-tab="services">📋<br>Services</button>
-    <button data-tab="orders">📦<br>Orders</button>
-    <button data-tab="funds">💳<br>Funds</button>
-  </nav>
+
+  <div class="sideOverlay" id="sideOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <a class="logo" href="#"><span class="mark">S</span>SKY <span>SMM</span></a>
+    <div class="profileCard">
+      <div class="avatarWrap"><span id="avatarBig">A</span><span class="crown">👑</span></div>
+      <div class="pName" id="profileName">user</div>
+      <div class="pEmail" id="profileEmail"></div>
+      <button class="balancePill" data-tab="funds">👛 <b>৳<span id="sideBalance">0</span></b><span class="plus">＋</span></button>
+      <div class="levelRow"><span>NEW</span><b id="levelPct">0%</b><span>JUNIOR</span></div>
+      <div class="levelBar"><i id="levelFill" style="width:0%"></i></div>
+    </div>
+    <nav class="sideMenu">
+      <button data-soon="Updates"><span class="mi">🔔</span>Updates</button>
+      <button data-tab="order" class="on"><span class="mi">🛒</span>New order</button>
+      <button data-tab="orders"><span class="mi">📦</span>My Order</button>
+      <button data-tab="funds"><span class="mi">💳</span>Add Balance</button>
+      <button data-soon="Support"><span class="mi">🎧</span>Support<span class="redBadge">1</span></button>
+      <button data-tab="services"><span class="mi">📋</span>Services List</button>
+      <button data-soon="Statistics"><span class="mi">📊</span>Statistics</button>
+      <button class="groupBtn" data-group="tools"><span class="mi">🧰</span>Order Tools<span class="chev">▾</span></button>
+      <div class="groupKids hidden" id="group-tools">
+        <button data-soon="Mass order">Mass order</button>
+        <button data-tab="services">Best Services</button>
+      </div>
+      <button class="groupBtn" data-group="earn"><span class="mi">🎁</span>Earn &amp; Rewards<span class="chev">▾</span></button>
+      <div class="groupKids hidden" id="group-earn">
+        <button data-tab="order">Dashboard</button>
+        <button data-soon="Child panel">Child panel</button>
+        <button data-soon="Affiliates">Affiliates</button>
+      </div>
+      <button class="groupBtn" data-group="account"><span class="mi">👤</span>Account &amp; Help<span class="chev">▾</span></button>
+      <div class="groupKids hidden" id="group-account">
+        <button data-soon="API">API</button>
+        <button data-soon="Terms">Terms</button>
+        <button data-soon="Notifications">Notifications</button>
+        <button id="sideLogout">Account / Logout</button>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="dashMain">
+    <div id="tab-order">
+      <div class="heroCard">
+        <span class="heroPill">⚡ Fast &amp; reliable growth</span>
+        <h2>Welcome back, <span id="heroName">friend</span>! 👋</h2>
+        <p>Place a new order and grow your social media presence</p>
+        <div class="heroBtns">
+          <button class="heroWhite" data-tab="services">☰ Browse services</button>
+          <button class="heroGhost" data-tab="orders">Track orders</button>
+        </div>
+      </div>
+
+      <div class="statGrid">
+        <div class="statCard"><span class="statIc blue">👛</span><button class="statPlus" data-tab="funds">＋</button><small>Balance</small><b>৳<span id="statBalance">0</span></b></div>
+        <div class="statCard"><span class="statIc green">🧾</span><small>Total Spend</small><b>৳<span id="statSpend">0</span></b></div>
+        <div class="statCard"><span class="statIc purple">📈</span><small>Total Orders</small><b id="statOrders">0</b></div>
+        <div class="statCard"><span class="statIc orange">👑</span><small>Status</small><b>NEW</b></div>
+      </div>
+
+      <div class="card dashCard">
+        <div class="jumpHead"><span class="dot"></span>JUMP STRAIGHT TO A PLATFORM</div>
+        <div class="platGrid" id="platGrid"></div>
+      </div>
+
+      <div class="card dashCard">
+        <div class="searchRow"><span class="searchIc">🔍</span><input id="orderSearch" placeholder="Search"></div>
+
+        <div class="stepHead"><span class="stepNo">1</span><b>Category</b><small>Choose a main category you need</small></div>
+        <select id="catSelect"></select>
+
+        <div class="stepHead"><span class="stepNo">2</span><b>Service</b><small>Choose a service you want to order</small></div>
+        <select id="serviceSelect"></select>
+
+        <div class="descPanel" id="descPanel">
+          <b>Description</b>
+          <div class="descGrid">
+            <div><small>START</small><span id="descStart">⏰ 0-20 Minutes</span></div>
+            <div><small>SPEED</small><span id="descSpeed">🚀 Fast</span></div>
+            <div><small>REFILL</small><span id="descRefill">♻️ No Refill</span></div>
+            <div><small>QUALITY</small><span id="descQuality">⭐ Quality</span></div>
+          </div>
+          <b>⚠ Please read before ordering</b>
+          <p>❐ Starting speed can change when the service is busy.</p>
+          <p>❐ Do not place multiple orders on the same link before the first one completes.</p>
+        </div>
+
+        <label class="fldLabel">Link</label>
+        <input id="link" placeholder="https://facebook.com/yourpage">
+        <label class="fldLabel">Quantity</label>
+        <input id="quantity" type="number" min="1" placeholder="1000">
+        <small class="minMax" id="minMax">Min: — - Max: —</small>
+
+        <div class="stepHead"><span class="stepNo">3</span><b>Order Details</b><small>Confirm and place your order</small></div>
+        <div class="summaryPanel">
+          <div><small>TOTAL AMOUNT</small><b id="totalQty">0</b></div>
+          <div class="chargeBox"><small>CHARGE</small><div class="chargeField" id="charge">৳0</div></div>
+        </div>
+        <button id="placeOrder" class="btn submitBtn">Submit</button>
+      </div>
+
+      <div class="card dashCard">
+        <h3 class="cardTitle">Which link to paste?</h3>
+        <div class="linkGrid">
+          <div><b>Followers &amp; subscribers</b><p>Profile / channel URL</p></div>
+          <div><b>Likes, views &amp; saves</b><p>Single post / video URL</p></div>
+          <div><b>Comments &amp; shares</b><p>Post URL, never profile</p></div>
+          <div><b>Telegram members</b><p>t.me/yourchannel (public)</p></div>
+        </div>
+      </div>
+
+      <div class="card dashCard">
+        <div class="row"><h3 class="cardTitle" style="flex:1">Top Services</h3><button class="viewAll" data-tab="services">View All</button></div>
+        <div id="topServices"></div>
+      </div>
+
+      <div class="card dashCard">
+        <h3 class="cardTitle">Important Notes</h3>
+        <ul class="notes">
+          <li>Orders <b>cannot be cancelled</b> once they reach the server.</li>
+          <li>Private, renamed or deleted posts <b>stop delivery</b> and void refill.</li>
+          <li>A second order on the same link <b>waits</b> until the first completes.</li>
+          <li>Undelivered amounts <b>return to balance</b> automatically.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="tab-services" class="hidden">
+      <div class="card dashCard">
+        <h3 class="cardTitle">📋 Services List</h3>
+        <label>Search</label><input id="svcSearch" placeholder="facebook followers, youtube views...">
+        <div class="svc-grid" id="svcGrid"></div>
+      </div>
+    </div>
+    <div id="tab-orders" class="hidden">
+      <div class="card dashCard">
+        <div class="row"><h3 class="cardTitle" style="flex:1">📦 My Order</h3>
+        <button id="refreshOrders" class="btn small ghost">↻ Status Refresh</button></div>
+        <div style="overflow-x:auto;margin-top:14px"><table>
+          <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div id="tab-funds" class="hidden">
+      <div class="bkash">
+        <div>প্রথমে এই bKash নম্বরে <b>Send Money</b> করুন</div>
+        <div class="num" id="bkashNumber">01719411980</div>
+        <button class="btn small ghost" id="copyBkash">নম্বর কপি করুন</button>
+      </div>
+      <div class="card dashCard" style="margin-top:16px">
+        <h3 class="cardTitle">Add Balance — টাকা পাঠানোর পর তথ্য দিন</h3>
+        <label>পরিমাণ (৳)</label><input id="depAmount" type="number" min="10" placeholder="100">
+        <label>আপনার bKash নম্বর</label><input id="depSender" placeholder="01XXXXXXXXX">
+        <label>Transaction ID (TrxID)</label><input id="depTrx" placeholder="যেমন: 9HX7K2LMNP">
+        <div style="height:16px"></div>
+        <button id="submitDeposit" class="btn submitBtn">Deposit Request পাঠান</button>
+        <p class="muted" style="margin-top:10px">যাচাই করে approve করলেই balance যোগ হবে।</p>
+      </div>
+      <div class="card dashCard"><h3 class="cardTitle">আমার Deposit</h3>
+        <div style="overflow-x:auto;margin-top:12px"><table>
+          <thead><tr><th>পরিমাণ</th><th>TrxID</th><th>Status</th><th>তারিখ</th></tr></thead>
+          <tbody id="depBody"></tbody></table></div>
+      </div>
+    </div>
+  </main>
 </div>
 
 <footer>
@@ -338,7 +527,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, sendSignInLinkToEmail,
          isSignInWithEmailLink, signInWithEmailLink, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
-let cfg=null, services=[], me=null, auth=null, user=null;
+let cfg=null, services=[], me=null, auth=null, user=null, platFilter='all', orderQuery='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showMsg(text,ok){const m=$('msg');m.textContent=text;m.className='msg '+(ok?'ok':'err');window.scrollTo({top:0,behavior:'smooth'});}
@@ -437,27 +626,72 @@ async function render(){
   $('balanceBox').classList.toggle('hidden',!logged);
   $('home').classList.toggle('hidden',logged);
   $('dashboard').classList.toggle('hidden',!logged);
+  document.querySelector('header').classList.toggle('hidden',logged);
+  document.querySelector('footer').classList.toggle('hidden',logged);
+  if(logged){const nm=(user.displayName||user.email||'friend').split('@')[0];
+    $('heroName').textContent=nm;$('profileName').textContent=nm;
+    $('profileEmail').textContent=user.email||'';
+    $('avatarBig').textContent=nm[0].toUpperCase();$('avatarMini').textContent=nm[0].toUpperCase();
+    renderPlatTiles();}
   if(logged){try{await loadMe();if(services.length)fillDashboardServices();else await loadPublicServices();
     await loadOrders();await loadDeposits();}catch(e){showMsg(e.message);}}
 }
 async function loadMe(){me=await api('/api/me');
   $('balance').textContent=Number(me.balance).toFixed(2);
-  $('statBalance').textContent=Number(me.balance).toFixed(2);}
+  $('statBalance').textContent=Number(me.balance).toFixed(2);
+  $('sideBalance').textContent=Number(me.balance).toFixed(2);}
+const PLAT_TILES=[['all','▦','All','#0ea5e9'],['instagram','◎','Instagram','linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)'],
+ ['tiktok','♪','TikTok','#111'],['youtube','▶','YouTube','#ff0000'],['facebook','f','Facebook','#1877f2'],
+ ['telegram','✈','Telegram','#229ed9'],['twitter','𝕏','Twitter / X','#000'],['spotify','♫','Spotify','#1db954'],
+ ['linkedin','in','LinkedIn','#0a66c2'],['discord','🎮','Discord','#5865f2'],['twitch','🟣','Twitch','#9146ff'],
+ ['website','🌐','Website','#0284c7']];
+function renderPlatTiles(){
+  $('platGrid').innerHTML=PLAT_TILES.map(t=>`<button class="platTile ${platFilter===t[0]?'on':''}" data-plat="${t[0]}">
+    <span class="pi" style="background:${t[3]}">${t[1]}</span>${t[2]}</button>`).join('');
+  document.querySelectorAll('[data-plat]').forEach(b=>b.onclick=()=>{
+    platFilter=b.dataset.plat;renderPlatTiles();fillDashboardServices();});
+}
+const platMatch=s=>platFilter==='all'||(s.category+' '+s.name).toLowerCase().includes(platFilter);
 function fillDashboardServices(){
-  $('statServices').textContent=services.length;
-  const cats=[...new Set(services.map(s=>s.category))].sort();
-  $('catSelect').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
-  fillServiceSelect();renderServices('');
+  const pool=services.filter(s=>platMatch(s)&&(!orderQuery||
+    (s.name+' '+s.category).toLowerCase().includes(orderQuery)));
+  const cats=[...new Set(pool.map(s=>s.category))].sort();
+  $('catSelect').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')
+    ||'<option value="">No category found</option>';
+  fillServiceSelect();renderServices('');renderTopServices();
+}
+function renderTopServices(){
+  const want=[['Facebook Followers',/facebook.*follow/i],['Facebook Views',/facebook.*view/i],
+   ['Facebook Reactions',/facebook.*react/i],['Instagram Followers',/instagram.*follow/i],
+   ['Instagram Likes',/instagram.*like/i],['Instagram Views',/instagram.*view/i],
+   ['TikTok Followers',/tiktok.*follow/i],['TikTok Likes',/tiktok.*like/i],
+   ['TikTok Views',/tiktok.*view/i],['YouTube Subscribers',/youtube.*subscri/i]];
+  $('topServices').innerHTML=want.map(([label,re],i)=>{
+    const m=services.filter(s=>re.test(s.category+' '+s.name)).sort((a,b)=>a.rate_bdt_per_1000-b.rate_bdt_per_1000)[0];
+    if(!m)return'';const p=platOf(m);const score=64+((m.service*13)%22);const done=80+((m.service*7)%18);
+    return `<div class="topRow"><span class="plat ${p[1]}">${p[2]}</span>
+     <div style="flex:1;min-width:0"><div class="nm">${label}</div>
+     <div class="sub">৳${m.rate_bdt_per_1000} / 1000 • Min ${m.min}</div></div>
+     <div class="topScore"><b>${score}</b><small>${done}% done</small></div></div>`;}).join('');
 }
 function fillServiceSelect(){
-  const list=services.filter(s=>s.category===$('catSelect').value);
-  $('serviceSelect').innerHTML=list.map(s=>`<option value="${s.service}">#${s.service} — ${esc(s.name)} — ৳${s.rate_bdt_per_1000}/1000</option>`).join('');
+  const list=services.filter(s=>s.category===$('catSelect').value&&platMatch(s)&&
+    (!orderQuery||(s.name+' '+s.category).toLowerCase().includes(orderQuery)));
+  $('serviceSelect').innerHTML=list.map(s=>`<option value="${s.service}">${s.service} - ${esc(s.name)} - ৳${s.rate_bdt_per_1000} per 1000</option>`).join('')
+    ||'<option value="">No service found</option>';
   updateCharge();
 }
 const currentService=()=>services.find(s=>String(s.service)===$('serviceSelect').value);
-function updateCharge(){const s=currentService();if(!s)return;
-  $('serviceInfo').textContent=`দাম: ৳${s.rate_bdt_per_1000} প্রতি 1000 • Min ${s.min} • Max ${s.max}${s.refill?' • Refill আছে':''}${s.cancel?' • Cancel আছে':''}`;
+function updateCharge(){const s=currentService();
   const q=parseInt($('quantity').value)||0;
+  $('totalQty').textContent=q.toLocaleString();
+  if(!s){$('charge').textContent='৳0';return;}
+  const speed=(s.name.match(/[\d.,]+\s*[KkMm]?\s*\/\s*Days?/i)||[])[0];
+  $('descStart').textContent=/instant/i.test(s.name)?'⏰ Instant Start':'⏰ 0-20 Minutes';
+  $('descSpeed').textContent='🚀 '+(speed||'Fast');
+  $('descRefill').textContent=s.refill?'♻️ Refill Available':'♻️ No Refill';
+  $('descQuality').textContent=/bot/i.test(s.name)?'⭐ Bot Accounts':/real|hq|high quality/i.test(s.name)?'⭐ High Quality':'⭐ Quality';
+  $('minMax').textContent=`Min: ${s.min} - Max: ${s.max}`;
   $('charge').textContent='৳'+(s.rate_bdt_per_1000*q/1000).toFixed(2);}
 function renderServices(q){
   const list=services.filter(s=>(s.name+' '+s.category).toLowerCase().includes(q.toLowerCase())).slice(0,120);
@@ -473,6 +707,9 @@ const pill=st=>{const s=String(st).toLowerCase();
   return `<span class="pill ${c}">${esc(st)}</span>`;};
 async function loadOrders(){const d=await api('/api/orders');
   $('statOrders').textContent=d.orders.length;
+  $('statSpend').textContent=d.orders.reduce((a,o)=>a+Number(o.charge_bdt||0),0).toFixed(2);
+  const pct=Math.min(100,d.orders.length*10);
+  $('levelPct').textContent=pct+'%';$('levelFill').style.width=pct+'%';
   $('ordersBody').innerHTML=d.orders.map(o=>`<tr><td>${o.id}</td><td>${esc(o.service_name)}</td>
     <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.link)}</td>
     <td>${o.quantity}</td><td>৳${o.charge_bdt}</td><td>${pill(o.status)}</td></tr>`).join('')
@@ -486,9 +723,23 @@ function bindLoginButtons(){
     $('authCard').scrollIntoView({behavior:'smooth',block:'center'});});
 }
 bindLoginButtons();
-document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===t.dataset.tab));
-  ['order','services','orders','funds'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));});
+const TAB_TITLES={order:'New order',services:'Services List',orders:'My Order',funds:'Add Balance'};
+function switchTab(name){
+  document.querySelectorAll('.sideMenu [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
+  ['order','services','orders','funds'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==name));
+  $('dashTitle').textContent=TAB_TITLES[name]||'New order';
+  $('sidebar').classList.remove('open');$('sideOverlay').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>showMsg(b.dataset.soon+' — শীঘ্রই আসছে 🚀',true));
+document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{
+  $('group-'+b.dataset.group).classList.toggle('hidden');});
+$('sideToggle').onclick=()=>{$('sidebar').classList.toggle('open');$('sideOverlay').classList.toggle('open');};
+$('sideOverlay').onclick=()=>{$('sidebar').classList.remove('open');$('sideOverlay').classList.remove('open');};
+$('avatarBtn').onclick=()=>{$('sidebar').classList.add('open');$('sideOverlay').classList.add('open');};
+$('sideLogout').onclick=async()=>{await signOut(auth);};
+$('orderSearch').oninput=e=>{orderQuery=e.target.value.trim().toLowerCase();fillDashboardServices();};
 $('menuBtn').onclick=()=>{const m=$('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';};
 document.querySelectorAll('#mobileMenu a').forEach(a=>a.onclick=()=>$('mobileMenu').style.display='none');
 $('loginBtn').onclick=()=>$('authCard').scrollIntoView({behavior:'smooth',block:'center'});
