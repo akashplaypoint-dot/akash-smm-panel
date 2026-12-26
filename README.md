@@ -59,3 +59,13 @@ Run `settings.sql` once in Supabase SQL Editor. Then from the Admin Panel
 deposit, and every service's price per 1000 BDT / on-off / name.
 Public site reads `smm_settings` + `smm_service_overrides` (30s cache),
 order charge uses the same price. Env values are fallback if tables missing.
+
+## v6 — bdsmmpanel-style full dashboard
+All sidebar pages real: Updates, New order, My Order (search/filter, refill/cancel),
+Add Balance (bKash, method cards, quick amounts, honest no-bonus note),
+Support tickets, Services List (full searchable/filterable table + pagination + Order button),
+Statistics (own stats + real completed feed), Mass order (service|link|quantity per line),
+Best Services, Earn & Rewards, Child panel (coming soon), Affiliates (code/link, commission coming soon),
+API (own key, hashed, POST /api/v2 services/add/status/balance/refill/cancel in BDT),
+Terms, Notifications, Account. Tiny prices never show ৳0 (min ৳0.01, 4-decimal rates).
+**Deploy:** run `tickets.sql` once in Supabase SQL Editor, then redeploy.

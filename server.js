@@ -38,10 +38,14 @@ if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
 }
 
 const app = express();
-app.use(express.json({ limit: '64kb' }));
+app.use(express.json({ limit: '256kb' }));
+app.use(express.urlencoded({ extended: true, limit: '256kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const round2 = (n) => Math.round(n * 100) / 100;
+const round4 = (n) => Math.round(n * 10000) / 10000;
+// Tiny upstream rates must never display/charge as ৳0
+const rateBdt = (n) => Math.max(0.01, round4(parseFloat(n) || 0));
 // ---- DB-backed settings + per-service overrides (Admin Panel controls all) ----
 // smm_settings / smm_service_overrides in Supabase (settings.sql), 30s cache.
 // Falls back to env values if tables don't exist yet.
@@ -79,7 +83,7 @@ async function getSettings() {
 }
 // Upstream rate is USD per 1000. Auto selling price in BDT per 1000:
 const sellRateBdt = (rateUsd, st) =>
-  round2(parseFloat(rateUsd) * (1 + st.markup_percent / 100) * st.usd_bdt_rate);
+  rateBdt(parseFloat(rateUsd) * (1 + st.markup_percent / 100) * st.usd_bdt_rate);
 
 async function upstream(params) {
   if (!BDSMM_API_KEY) {
@@ -129,7 +133,7 @@ async function getServices() {
         ...s,
         name: (o && o.custom_name) ? o.custom_name : s.name,
         rate_bdt_per_1000: (o && o.price_bdt_per_1000 !== null && o.price_bdt_per_1000 !== undefined)
-          ? round2(parseFloat(o.price_bdt_per_1000)) : auto,
+          ? rateBdt(o.price_bdt_per_1000) : auto,
       };
     });
 }
@@ -245,60 +249,95 @@ app.get('/api/services', async (req, res) => {
 });
 
 // ---- user ----
+const affiliateCode = (profile) =>
+  'SKY' + crypto.createHash('sha256').update(String(profile.id)).digest('hex').slice(0, 8).toUpperCase();
 app.get('/api/me', requireUser, (req, res) => {
-  res.json({ email: req.profile.email, balance: Number(req.profile.balance), is_admin: req.isAdmin });
+  res.json({ email: req.profile.email, balance: Number(req.profile.balance), is_admin: req.isAdmin,
+    affiliate_code: affiliateCode(req.profile), created_at: req.profile.created_at });
 });
+
+async function placeOrder(profile, serviceIdRaw, linkRaw, quantityRaw) {
+  const serviceId = parseInt(serviceIdRaw, 10);
+  const quantity = parseInt(quantityRaw, 10);
+  const link = String(linkRaw || '').trim();
+  if (!serviceId || !quantity || !/^https?:\/\/.+/i.test(link)) {
+    const e = new Error('Service, quantity and a valid link are required'); e.status = 400; throw e;
+  }
+  const service = (await getServices()).find((x) => Number(x.service) === serviceId);
+  if (!service) { const e = new Error('Service not found'); e.status = 400; throw e; }
+  if (quantity < service.min || (service.max && quantity > service.max)) {
+    const e = new Error(`Quantity must be between ${service.min} and ${service.max}`); e.status = 400; throw e;
+  }
+  const charge = Math.max(0.01, round2((service.rate_bdt_per_1000 * quantity) / 1000));
+  // fresh balance (profile may be stale in mass/API flows)
+  const { data: fresh } = await supabaseAdmin.from('smm_profiles').select('balance').eq('id', profile.id).single();
+  const bal = fresh ? Number(fresh.balance) : Number(profile.balance);
+  if (bal < charge) {
+    const e = new Error(`Insufficient balance. Need ৳${charge}, you have ৳${bal}. Add funds first.`); e.status = 402; throw e;
+  }
+  const { data: newBalance, error: dErr } = await supabaseAdmin.rpc('smm_deduct_balance', {
+    p_user: profile.id, p_amount: charge,
+  });
+  if (dErr) throw dErr;
+  if (newBalance === null) { const e = new Error('Insufficient balance'); e.status = 402; throw e; }
+  let upstreamOrder;
+  try {
+    const out = await upstream({ action: 'add', service: serviceId, link, quantity });
+    upstreamOrder = out.order;
+    if (!upstreamOrder) throw new Error('Upstream did not return an order id');
+  } catch (err) {
+    await supabaseAdmin.rpc('smm_add_balance', { p_user: profile.id, p_amount: charge });
+    const e = new Error(`Order failed upstream, balance refunded: ${err.message}`); e.status = 502; throw e;
+  }
+  const { data: order, error: oErr } = await supabaseAdmin
+    .from('smm_orders')
+    .insert({ user_id: profile.id, upstream_order_id: upstreamOrder, service_id: serviceId,
+      service_name: service.name, link, quantity, charge_bdt: charge, status: 'Pending' })
+    .select().single();
+  if (oErr) console.error('order insert failed (upstream order exists)', upstreamOrder, oErr.message);
+  return { ok: true, order_id: order ? order.id : null, order: order ? order.id : upstreamOrder,
+    upstream_order_id: upstreamOrder, charge_bdt: charge, charge, balance: Number(newBalance) };
+}
 
 app.post('/api/order', requireUser, async (req, res) => {
   try {
-    const serviceId = parseInt(req.body.service, 10);
-    const quantity = parseInt(req.body.quantity, 10);
-    const link = String(req.body.link || '').trim();
-    if (!serviceId || !quantity || !/^https?:\/\/.+/i.test(link)) {
-      return res.status(400).json({ error: 'Service, quantity and a valid link are required' });
-    }
-    const service = (await getServices()).find((s) => Number(s.service) === serviceId);
-    if (!service) return res.status(400).json({ error: 'Service not found' });
-    if (quantity < service.min || (service.max && quantity > service.max)) {
-      return res.status(400).json({ error: `Quantity must be between ${service.min} and ${service.max}` });
-    }
-    const charge = round2((service.rate_bdt_per_1000 * quantity) / 1000); // override-aware price
-    if (Number(req.profile.balance) < charge) {
-      return res.status(402).json({ error: `Insufficient balance. Need ৳${charge}, you have ৳${req.profile.balance}. Add funds first.` });
-    }
-    // Deduct first (atomic), refund if upstream rejects.
-    const { data: newBalance, error: dErr } = await supabaseAdmin.rpc('smm_deduct_balance', {
-      p_user: req.user.id, p_amount: charge,
-    });
-    if (dErr) throw dErr;
-    if (newBalance === null) return res.status(402).json({ error: 'Insufficient balance' });
-
-    let upstreamOrder;
-    try {
-      const out = await upstream({ action: 'add', service: serviceId, link, quantity });
-      upstreamOrder = out.order;
-      if (!upstreamOrder) throw new Error('Upstream did not return an order id');
-    } catch (err) {
-      await supabaseAdmin.rpc('smm_add_balance', { p_user: req.user.id, p_amount: charge });
-      return res.status(502).json({ error: `Order failed upstream, balance refunded: ${err.message}` });
-    }
-
-    const { data: order, error: oErr } = await supabaseAdmin
-      .from('smm_orders')
-      .insert({
-        user_id: req.user.id,
-        upstream_order_id: upstreamOrder,
-        service_id: serviceId,
-        service_name: service.name,
-        link, quantity, charge_bdt: charge, status: 'Pending',
-      })
-      .select().single();
-    if (oErr) console.error('order insert failed (upstream order exists)', upstreamOrder, oErr.message);
-    res.json({ ok: true, order_id: order ? order.id : null, upstream_order_id: upstreamOrder, charge_bdt: charge, balance: Number(newBalance) });
+    res.json(await placeOrder(req.profile, req.body.service, req.body.link, req.body.quantity));
   } catch (err) {
     console.error('order error', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(err.status || 500).json({ error: err.message });
   }
+});
+
+// Mass order: sequential, one result per line
+app.post('/api/mass-order', requireUser, async (req, res) => {
+  const lines = Array.isArray(req.body.lines) ? req.body.lines.slice(0, 50) : [];
+  if (!lines.length) return res.status(400).json({ error: 'No lines. Format: service|link|quantity' });
+  const results = [];
+  for (const [i, l] of lines.entries()) {
+    try {
+      const r = await placeOrder(req.profile, l.service, l.link, l.quantity);
+      results.push({ line: i + 1, ok: true, order_id: r.order_id, charge_bdt: r.charge_bdt });
+    } catch (err) {
+      results.push({ line: i + 1, ok: false, error: err.message });
+    }
+  }
+  const { data: fresh } = await supabaseAdmin.from('smm_profiles').select('balance').eq('id', req.user.id).single();
+  res.json({ results, balance: fresh ? Number(fresh.balance) : null });
+});
+
+// Refill / cancel own order (upstream permitting)
+app.post('/api/orders/:id/:action', requireUser, async (req, res) => {
+  const action = req.params.action;
+  if (!['refill', 'cancel'].includes(action)) return res.status(400).json({ error: 'Unknown action' });
+  const { data: order } = await supabaseAdmin.from('smm_orders').select('*')
+    .eq('id', parseInt(req.params.id, 10)).eq('user_id', req.user.id).maybeSingle();
+  if (!order || !order.upstream_order_id) return res.status(404).json({ error: 'Order not found' });
+  try {
+    const out = await upstream(action === 'refill'
+      ? { action: 'refill', order: order.upstream_order_id }
+      : { action: 'cancel', orders: order.upstream_order_id });
+    res.json({ ok: true, result: out });
+  } catch (err) { res.status(502).json({ error: err.message }); }
 });
 
 app.get('/api/orders', requireUser, async (req, res) => {
@@ -362,6 +401,175 @@ app.get('/api/deposits', requireUser, async (req, res) => {
     .order('created_at', { ascending: false }).limit(50);
   if (error) return res.status(500).json({ error: error.message });
   res.json({ deposits: data });
+});
+
+
+// ---- tickets / support ----
+const tableMissing = (error) => error && (error.code === '42P01' || error.code === 'PGRST205' ||
+  /smm_tickets|smm_api_keys|schema cache|does not exist/i.test(error.message || ''));
+app.get('/api/tickets', requireUser, async (req, res) => {
+  const { data, error } = await supabaseAdmin.from('smm_tickets').select('*')
+    .eq('user_id', req.user.id).order('created_at', { ascending: false }).limit(50);
+  if (error) {
+    if (tableMissing(error)) return res.json({ tickets: [], table_missing: true });
+    return res.status(500).json({ error: error.message });
+  }
+  res.json({ tickets: data });
+});
+app.post('/api/tickets', requireUser, async (req, res) => {
+  const subject = String(req.body.subject || '').trim().slice(0, 200);
+  const message = String(req.body.message || '').trim().slice(0, 4000);
+  if (!subject || !message) return res.status(400).json({ error: 'Subject and message are required' });
+  const { data, error } = await supabaseAdmin.from('smm_tickets')
+    .insert({ user_id: req.user.id, subject, message, status: 'open' }).select().single();
+  if (error) {
+    if (tableMissing(error)) return res.status(503).json({ error: 'Support table not set up yet (run tickets.sql)', table_missing: true });
+    return res.status(500).json({ error: error.message });
+  }
+  res.json({ ok: true, ticket: data });
+});
+app.post('/api/tickets/:id/reply', requireUser, async (req, res) => {
+  const message = String(req.body.message || '').trim().slice(0, 4000);
+  if (!message) return res.status(400).json({ error: 'Message required' });
+  const { data: t } = await supabaseAdmin.from('smm_tickets').select('*')
+    .eq('id', parseInt(req.params.id, 10)).eq('user_id', req.user.id).maybeSingle();
+  if (!t) return res.status(404).json({ error: 'Ticket not found' });
+  const replies = Array.isArray(t.replies) ? t.replies : [];
+  replies.push({ from: 'user', message, at: new Date().toISOString() });
+  const { data, error } = await supabaseAdmin.from('smm_tickets')
+    .update({ replies, status: 'open', updated_at: new Date().toISOString() }).eq('id', t.id).select().single();
+  if (error) return res.status(500).json({ error: error.message });
+  res.json({ ok: true, ticket: data });
+});
+
+// ---- statistics + updates/notifications (own real data only) ----
+app.get('/api/stats', requireUser, async (req, res) => {
+  try {
+    const [{ data: mine }, { data: completed }] = await Promise.all([
+      supabaseAdmin.from('smm_orders').select('*').eq('user_id', req.user.id),
+      supabaseAdmin.from('smm_orders').select('service_name,quantity,updated_at')
+        .ilike('status', 'completed').order('updated_at', { ascending: false }).limit(20),
+    ]);
+    const orders = mine || [];
+    res.json({
+      total_orders: orders.length,
+      total_spend: round2(orders.reduce((a, o) => a + Number(o.charge_bdt || 0), 0)),
+      completed: orders.filter((o) => /complet/i.test(o.status)).length,
+      pending: orders.filter((o) => !/complet|cancel/i.test(o.status)).length,
+      balance: Number(req.profile.balance),
+      recent_completed: completed || [],
+    });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+app.get('/api/updates', requireUser, async (req, res) => {
+  const items = [];
+  try {
+    const [{ data: deps }, { data: ords }] = await Promise.all([
+      supabaseAdmin.from('smm_deposits').select('*').eq('user_id', req.user.id)
+        .order('created_at', { ascending: false }).limit(10),
+      supabaseAdmin.from('smm_orders').select('*').eq('user_id', req.user.id)
+        .order('created_at', { ascending: false }).limit(10),
+    ]);
+    for (const d of deps || []) items.push({ at: d.reviewed_at || d.created_at, icon: '💳',
+      text: `Deposit ৳${d.amount_bdt} — ${d.status}` });
+    for (const o of ords || []) items.push({ at: o.updated_at || o.created_at, icon: '📦',
+      text: `Order #${o.id} (${o.service_name}) — ${o.status}` });
+    const { data: tickets } = await supabaseAdmin.from('smm_tickets').select('*')
+      .eq('user_id', req.user.id).order('updated_at', { ascending: false }).limit(10);
+    for (const t of tickets || []) items.push({ at: t.updated_at || t.created_at, icon: '🎧',
+      text: `Support ticket #${t.id}: ${t.subject} — ${t.status}` });
+  } catch (_) { /* partial */ }
+  items.sort((a, b) => new Date(b.at) - new Date(a.at));
+  res.json({ updates: items.slice(0, 30) });
+});
+
+// ---- own API key (hashed at rest, shown once) ----
+const hashKey = (k) => crypto.createHash('sha256').update(k).digest('hex');
+app.get('/api/apikey', requireUser, async (req, res) => {
+  const { data, error } = await supabaseAdmin.from('smm_api_keys')
+    .select('key_prefix,created_at,last_used_at').eq('user_id', req.user.id).maybeSingle();
+  if (error) {
+    if (tableMissing(error)) return res.json({ has_key: false, table_missing: true });
+    return res.status(500).json({ error: error.message });
+  }
+  res.json({ has_key: !!data, key_prefix: data ? data.key_prefix : null,
+    created_at: data ? data.created_at : null, last_used_at: data ? data.last_used_at : null });
+});
+app.post('/api/apikey', requireUser, async (req, res) => {
+  const key = 'sky_' + crypto.randomBytes(24).toString('hex');
+  const { error } = await supabaseAdmin.from('smm_api_keys').upsert({
+    user_id: req.user.id, key_hash: hashKey(key), key_prefix: key.slice(0, 12) + '…',
+    created_at: new Date().toISOString(), last_used_at: null,
+  }, { onConflict: 'user_id' });
+  if (error) {
+    if (tableMissing(error)) return res.status(503).json({ error: 'API key table not set up yet (run tickets.sql)', table_missing: true });
+    return res.status(500).json({ error: error.message });
+  }
+  res.json({ ok: true, api_key: key, note: 'Copy it now — it will not be shown again.' });
+});
+app.delete('/api/apikey', requireUser, async (req, res) => {
+  const { error } = await supabaseAdmin.from('smm_api_keys').delete().eq('user_id', req.user.id);
+  if (error && !tableMissing(error)) return res.status(500).json({ error: error.message });
+  res.json({ ok: true });
+});
+
+// ---- public reseller API: POST /api/v2  key + action ----
+app.post('/api/v2', async (req, res) => {
+  try {
+    if (!supabaseAdmin) return res.status(503).json({ error: 'Server not configured' });
+    const key = String(req.body.key || '').trim();
+    const action = String(req.body.action || '').trim();
+    if (!key) return res.json({ error: 'API key required' });
+    const { data: keyRow, error } = await supabaseAdmin.from('smm_api_keys')
+      .select('user_id').eq('key_hash', hashKey(key)).maybeSingle();
+    if (error) return res.json({ error: tableMissing(error) ? 'API not set up yet' : error.message });
+    if (!keyRow) return res.json({ error: 'Invalid API key' });
+    const { data: profile } = await supabaseAdmin.from('smm_profiles').select('*')
+      .eq('id', keyRow.user_id).single();
+    if (!profile) return res.json({ error: 'Account not found' });
+    supabaseAdmin.from('smm_api_keys').update({ last_used_at: new Date().toISOString() })
+      .eq('user_id', profile.id).then(() => {}, () => {});
+
+    if (action === 'services') {
+      const list = await getServices();
+      return res.json(list.map(({ _rate_usd, rate_bdt_per_1000, ...rest }) =>
+        ({ ...rest, rate: rate_bdt_per_1000, currency: 'BDT' })));
+    }
+    if (action === 'balance') {
+      return res.json({ balance: Number(profile.balance).toFixed(2), currency: 'BDT' });
+    }
+    if (action === 'add') {
+      const r = await placeOrder(profile, req.body.service, req.body.link, req.body.quantity);
+      return res.json({ order: r.order_id });
+    }
+    if (action === 'status') {
+      const ids = String(req.body.orders || req.body.order || '').split(',').map((x) => parseInt(x, 10)).filter(Boolean);
+      if (!ids.length) return res.json({ error: 'order required' });
+      const { data: rows } = await supabaseAdmin.from('smm_orders').select('*')
+        .eq('user_id', profile.id).in('id', ids);
+      const fmt = (o) => ({ charge: Number(o.charge_bdt).toFixed(2), start_count: o.start_count,
+        status: o.status, remains: o.remains, currency: 'BDT' });
+      if (ids.length === 1) {
+        const o = (rows || [])[0];
+        return res.json(o ? fmt(o) : { error: 'Order not found' });
+      }
+      const out = {};
+      for (const id of ids) { const o = (rows || []).find((x) => x.id === id); out[id] = o ? fmt(o) : { error: 'Order not found' }; }
+      return res.json(out);
+    }
+    if (action === 'refill' || action === 'cancel') {
+      const { data: o } = await supabaseAdmin.from('smm_orders').select('*')
+        .eq('user_id', profile.id).eq('id', parseInt(req.body.order, 10)).maybeSingle();
+      if (!o || !o.upstream_order_id) return res.json({ error: 'Order not found' });
+      const out = await upstream(action === 'refill'
+        ? { action: 'refill', order: o.upstream_order_id }
+        : { action: 'cancel', orders: o.upstream_order_id });
+      return res.json(out);
+    }
+    return res.json({ error: 'Unknown action. Use services, add, status, balance, refill, cancel' });
+  } catch (err) {
+    res.json({ error: err.message });
+  }
 });
 
 // ---- admin ----

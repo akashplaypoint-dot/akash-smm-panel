@@ -213,6 +213,26 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
 .topRow .sub{color:var(--muted);font-size:13px}
 .topScore{text-align:right;flex:none}.topScore b{font-size:19px}.topScore small{display:block;color:var(--green);font-weight:700}
 .notes{margin:13px 0 0 18px;color:var(--muted);line-height:2}
+textarea{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:15px;font-family:inherit}
+textarea:focus{outline:2px solid var(--blue)}
+.methodGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:14px 0}
+.method{border:2px solid var(--line);border-radius:15px;padding:16px;text-align:center;background:#fbfdff;cursor:pointer;font-weight:800}
+.method.on{border-color:var(--blue);background:#e0f2fe}
+.method.off{opacity:.55;cursor:not-allowed}
+.method small{display:block;color:var(--muted);font-weight:600;margin-top:5px}
+.quickRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quickRow button{border:1px solid var(--line);background:#f0f9ff;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;color:var(--blue2)}
+.tblWrap{overflow-x:auto;margin-top:14px}
+.svcTable td{font-size:13px}
+.codeBox{background:#0b2c47;color:#d6f0ff;border-radius:14px;padding:16px;overflow-x:auto;font-size:13px;line-height:1.7;white-space:pre}
+.updateRow{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid #eef6fc;align-items:flex-start}
+.updateRow .ic{width:40px;height:40px;border-radius:12px;background:#e0f2fe;display:grid;place-items:center;flex:none}
+.ticket{border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:12px;background:#fbfdff}
+.reply{border-left:3px solid var(--blue);padding:8px 13px;margin:10px 0;background:#f0f9ff;border-radius:0 10px 10px 0}
+.reply.admin{border-color:var(--green);background:#f0fdf4}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+.filterRow{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.filterRow{grid-template-columns:2fr 1fr 1fr}}
 </style>
 </head>
 <body>
@@ -354,30 +374,30 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
       <div class="levelBar"><i id="levelFill" style="width:0%"></i></div>
     </div>
     <nav class="sideMenu">
-      <button data-soon="Updates"><span class="mi">🔔</span>Updates</button>
+      <button data-tab="updates"><span class="mi">🔔</span>Updates</button>
       <button data-tab="order" class="on"><span class="mi">🛒</span>New order</button>
       <button data-tab="orders"><span class="mi">📦</span>My Order</button>
       <button data-tab="funds"><span class="mi">💳</span>Add Balance</button>
-      <button data-soon="Support"><span class="mi">🎧</span>Support<span class="redBadge">1</span></button>
+      <button data-tab="support"><span class="mi">🎧</span>Support<span class="redBadge">1</span></button>
       <button data-tab="services"><span class="mi">📋</span>Services List</button>
-      <button data-soon="Statistics"><span class="mi">📊</span>Statistics</button>
+      <button data-tab="statistics"><span class="mi">📊</span>Statistics</button>
       <button class="groupBtn" data-group="tools"><span class="mi">🧰</span>Order Tools<span class="chev">▾</span></button>
       <div class="groupKids hidden" id="group-tools">
-        <button data-soon="Mass order">Mass order</button>
-        <button data-tab="services">Best Services</button>
+        <button data-tab="mass">Mass order</button>
+        <button data-tab="best">Best Services</button>
       </div>
       <button class="groupBtn" data-group="earn"><span class="mi">🎁</span>Earn &amp; Rewards<span class="chev">▾</span></button>
       <div class="groupKids hidden" id="group-earn">
-        <button data-tab="order">Dashboard</button>
-        <button data-soon="Child panel">Child panel</button>
-        <button data-soon="Affiliates">Affiliates</button>
+        <button data-tab="earn">Dashboard</button>
+        <button data-tab="child">Child panel</button>
+        <button data-tab="affiliates">Affiliates</button>
       </div>
       <button class="groupBtn" data-group="account"><span class="mi">👤</span>Account &amp; Help<span class="chev">▾</span></button>
       <div class="groupKids hidden" id="group-account">
-        <button data-soon="API">API</button>
-        <button data-soon="Terms">Terms</button>
-        <button data-soon="Notifications">Notifications</button>
-        <button id="sideLogout">Account / Logout</button>
+        <button data-tab="api">API</button>
+        <button data-tab="terms">Terms</button>
+        <button data-tab="notifications">Notifications</button>
+        <button data-tab="account">Account</button><button id="sideLogout">Logout</button>
       </div>
     </nav>
   </aside>
@@ -470,22 +490,48 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
 
     <div id="tab-services" class="hidden">
       <div class="card dashCard">
-        <h3 class="cardTitle">📋 Services List</h3>
-        <label>Search</label><input id="svcSearch" placeholder="facebook followers, youtube views...">
-        <div class="svc-grid" id="svcGrid"></div>
+        <h3 class="cardTitle">📋 Services List <span class="muted" id="svcCount"></span></h3>
+        <div class="filterRow" style="margin-top:14px">
+          <input id="svcSearch" placeholder="🔍 Search ID, name or category...">
+          <select id="svcCatFilter"><option value="">All categories</option></select>
+          <select id="svcPlatFilter"><option value="">All platforms</option></select>
+        </div>
+        <div class="tblWrap"><table class="svcTable">
+          <thead><tr><th>ID</th><th>Service</th><th>Category</th><th>Min</th><th>Max</th><th>৳ / 1000</th><th></th></tr></thead>
+          <tbody id="svcBody"></tbody>
+        </table></div>
+        <div class="pager"><button class="btn small ghost" id="svcPrev">‹ Prev</button>
+          <span class="muted" id="svcPageInfo"></span>
+          <button class="btn small ghost" id="svcNext">Next ›</button></div>
       </div>
     </div>
     <div id="tab-orders" class="hidden">
       <div class="card dashCard">
         <div class="row"><h3 class="cardTitle" style="flex:1">📦 My Order</h3>
         <button id="refreshOrders" class="btn small ghost">↻ Status Refresh</button></div>
+        <div class="filterRow" style="margin-top:14px">
+          <input id="orderFilter" placeholder="🔍 Search ID, service or link...">
+          <select id="orderStatusFilter"><option value="">All status</option>
+            <option>Pending</option><option>In progress</option><option>Completed</option>
+            <option>Partial</option><option>Canceled</option></select>
+        </div>
         <div style="overflow-x:auto;margin-top:14px"><table>
-          <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th></tr></thead>
+          <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th><th>Remains</th><th></th></tr></thead>
           <tbody id="ordersBody"></tbody>
         </table></div>
       </div>
     </div>
     <div id="tab-funds" class="hidden">
+      <div class="card dashCard">
+        <h3 class="cardTitle">💳 Add Balance — payment method বেছে নিন</h3>
+        <div class="methodGrid">
+          <div class="method on">🟣 bKash<small>BDT Payment Bangladesh</small></div>
+          <div class="method off">💵 Binance Pay<small>শীঘ্রই আসছে</small></div>
+          <div class="method off">🪙 Crypto (USDT)<small>শীঘ্রই আসছে</small></div>
+          <div class="method off">💳 Card<small>শীঘ্রই আসছে</small></div>
+        </div>
+        <p class="muted">এখন শুধু bKash চালু আছে। কোনো deposit bonus এখন নেই — যত টাকা পাঠাবেন, ঠিক তত টাকাই balance-এ যোগ হবে।</p>
+      </div>
       <div class="bkash">
         <div>প্রথমে এই bKash নম্বরে <b>Send Money</b> করুন</div>
         <div class="num" id="bkashNumber">01719411980</div>
@@ -494,6 +540,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
       <div class="card dashCard" style="margin-top:16px">
         <h3 class="cardTitle">Add Balance — টাকা পাঠানোর পর তথ্য দিন</h3>
         <label>পরিমাণ (৳) <span class="muted" id="minDepNote"></span></label><input id="depAmount" type="number" min="10" placeholder="100">
+        <div class="quickRow" id="quickAmounts"></div>
         <label>আপনার bKash নম্বর</label><input id="depSender" placeholder="01XXXXXXXXX">
         <label>Transaction ID (TrxID)</label><input id="depTrx" placeholder="যেমন: 9HX7K2LMNP">
         <div style="height:16px"></div>
@@ -506,6 +553,147 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
           <tbody id="depBody"></tbody></table></div>
       </div>
     </div>
+
+    <div id="tab-updates" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">🔔 Updates</h3><div id="updatesList" style="margin-top:8px"></div>
+    </div></div>
+
+    <div id="tab-support" class="hidden">
+      <div class="card dashCard">
+        <h3 class="cardTitle">🎧 Support — নতুন ticket</h3>
+        <label>Subject</label><input id="ticketSubject" placeholder="যেমন: Order #123 এখনো শুরু হয়নি">
+        <label>Message</label><textarea id="ticketMessage" rows="4" placeholder="সমস্যাটা বিস্তারিত লিখুন (order ID থাকলে দিন)"></textarea>
+        <button id="submitTicket" class="btn submitBtn">Ticket পাঠান</button>
+        <p class="muted" style="margin-top:10px">জরুরি হলে Telegram: <a href="https://t.me/akashexpress" target="_blank" rel="noopener">t.me/akashexpress</a></p>
+      </div>
+      <div class="card dashCard"><h3 class="cardTitle">আমার Ticket</h3>
+        <div id="ticketList" style="margin-top:14px"></div></div>
+    </div>
+
+    <div id="tab-statistics" class="hidden">
+      <div class="statGrid">
+        <div class="statCard"><span class="statIc blue">📦</span><small>Total Orders</small><b id="stOrders">0</b></div>
+        <div class="statCard"><span class="statIc green">✅</span><small>Completed</small><b id="stCompleted">0</b></div>
+        <div class="statCard"><span class="statIc orange">⏳</span><small>Running / Pending</small><b id="stPending">0</b></div>
+        <div class="statCard"><span class="statIc purple">🧾</span><small>Total Spend</small><b>৳<span id="stSpend">0</span></b></div>
+      </div>
+      <div class="card dashCard"><h3 class="cardTitle">✅ Recently completed orders (panel)</h3>
+        <div id="statsFeed" style="margin-top:8px"></div></div>
+    </div>
+
+    <div id="tab-mass" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">🧰 Mass order</h3>
+      <p class="muted" style="margin-top:8px">প্রতি লাইনে একটা order, এই format-এ:<br><b>service_id | link | quantity</b><br>যেমন: <b>29204 | https://facebook.com/yourpage | 1000</b></p>
+      <label>Orders (সর্বোচ্চ ৫০ লাইন)</label>
+      <textarea id="massText" rows="9" placeholder="29204 | https://facebook.com/yourpage | 1000"></textarea>
+      <button id="submitMass" class="btn submitBtn">সব Order করুন</button>
+      <div id="massResults" style="margin-top:16px"></div>
+    </div></div>
+
+    <div id="tab-best" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">🔥 Best Services</h3>
+      <p class="muted" style="margin-top:6px">সবচেয়ে জনপ্রিয় platform-এর সেরা দামের service — Order চাপলেই form-এ বসে যাবে।</p>
+      <div class="svc-grid" id="bestDashGrid"></div>
+    </div></div>
+
+    <div id="tab-earn" class="hidden">
+      <div class="heroCard"><span class="heroPill">🎁 Earn &amp; Rewards</span>
+        <h2>Dashboard</h2><p>আপনার balance, খরচ আর order এক নজরে</p></div>
+      <div class="statGrid">
+        <div class="statCard"><span class="statIc blue">👛</span><small>Balance</small><b>৳<span id="earnBalance">0</span></b></div>
+        <div class="statCard"><span class="statIc green">🧾</span><small>Total Spend</small><b>৳<span id="earnSpend">0</span></b></div>
+        <div class="statCard"><span class="statIc purple">📦</span><small>Total Orders</small><b id="earnOrders">0</b></div>
+        <div class="statCard"><span class="statIc orange">👑</span><small>Status</small><b>NEW</b></div>
+      </div>
+      <div class="card dashCard"><h3 class="cardTitle">আরো আয় করুন</h3>
+        <div class="linkGrid">
+          <div><b>🤝 Affiliates</b><p>বন্ধুদের invite করে commission — বিস্তারিত Affiliates page-এ</p></div>
+          <div><b>👶 Child panel</b><p>নিজের brand-এ panel চালান — শীঘ্রই আসছে</p></div>
+        </div></div>
+    </div>
+
+    <div id="tab-child" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">👶 Child panel</h3>
+      <p class="muted" style="margin-top:10px;line-height:1.7">নিজের নাম/logo দিয়ে আলাদা SMM panel চালানোর সুবিধা <b>শীঘ্রই আসছে</b> 🚀<br>
+      এখনই reseller হিসেবে কাজ করতে চাইলে আমাদের <b>API</b> ব্যবহার করুন (Account &amp; Help → API), অথবা Telegram-এ জানান:
+      <a href="https://t.me/akashexpress" target="_blank" rel="noopener">t.me/akashexpress</a></p>
+    </div></div>
+
+    <div id="tab-affiliates" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">🤝 Affiliates</h3>
+      <p class="muted" style="margin-top:10px;line-height:1.7">আপনার affiliate code:</p>
+      <div class="chargeField" style="text-align:center;font-size:24px;margin:12px 0" id="affCode">—</div>
+      <label>Invite link</label>
+      <div class="row"><input id="affLink" readonly style="flex:1;min-width:200px">
+      <button class="btn small" id="copyAff">Copy</button></div>
+      <p class="muted" style="margin-top:14px;line-height:1.7">Commission system <b>শীঘ্রই আসছে</b> — চালু হলেই এই code দিয়ে আসা customer-দের order থেকে আপনি commission পাবেন। এখন থেকে link share করে রাখতে পারেন।</p>
+    </div></div>
+
+    <div id="tab-api" class="hidden">
+      <div class="card dashCard">
+        <h3 class="cardTitle">🔌 API</h3>
+        <p class="muted" style="margin-top:8px;line-height:1.65">নিজের website/panel থেকে order করতে এই API ব্যবহার করুন। সব দাম টাকায় (BDT), প্রতি ১০০০-এর দাম।</p>
+        <label>আপনার API key</label>
+        <div id="apiKeyBox" class="muted">Loading…</div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn small" id="genApiKey">নতুন key তৈরি করুন</button>
+          <button class="btn small ghost" id="revokeApiKey">Key বন্ধ করুন</button>
+        </div>
+        <p class="muted" style="margin-top:10px">⚠ Key তৈরি হলে একবারই দেখানো হবে — সঙ্গে সঙ্গে copy করে রাখুন। কাউকে দেবেন না।</p>
+      </div>
+      <div class="card dashCard">
+        <h3 class="cardTitle">Documentation</h3>
+        <p class="muted" style="margin:10px 0">Endpoint: <b>POST <span class="apiBase"></span>/api/v2</b> (form বা JSON)</p>
+        <div class="tblWrap"><table>
+          <thead><tr><th>action</th><th>Parameters</th><th>Response</th></tr></thead>
+          <tbody>
+            <tr><td><b>services</b></td><td>key</td><td>[{service, name, category, rate, min, max, refill, cancel}]</td></tr>
+            <tr><td><b>add</b></td><td>key, service, link, quantity</td><td>{order}</td></tr>
+            <tr><td><b>status</b></td><td>key, order (বা orders=1,2,3)</td><td>{charge, start_count, status, remains, currency}</td></tr>
+            <tr><td><b>balance</b></td><td>key</td><td>{balance, currency}</td></tr>
+            <tr><td><b>refill</b></td><td>key, order</td><td>{refill}</td></tr>
+            <tr><td><b>cancel</b></td><td>key, order</td><td>{...}</td></tr>
+          </tbody></table></div>
+        <label>Example (curl)</label>
+        <div class="codeBox">curl -X POST <span class="apiBase"></span>/api/v2 \
+  -d key=YOUR_API_KEY -d action=add \
+  -d service=29204 -d link=https://facebook.com/yourpage \
+  -d quantity=1000</div>
+      </div>
+    </div>
+
+    <div id="tab-terms" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">📜 Terms of Service</h3>
+      <ul class="notes">
+        <li>Order করার আগে link ও quantity ভালো করে যাচাই করুন — ভুল link-এ order গেলে refund হবে না।</li>
+        <li>Order server-এ পৌঁছালে cancel করা যায় না; undelivered অংশের টাকা balance-এ ফেরত আসে।</li>
+        <li>Profile/post private, rename বা delete করলে delivery বন্ধ হয়ে যাবে এবং refill পাওয়া যাবে না।</li>
+        <li>একই link-এ আগের order শেষ না হলে নতুন order দেবেন না।</li>
+        <li>Deposit শুধু bKash Send Money — সঠিক TrxID দিলে যাচাই করে balance যোগ হবে। ভুয়া TrxID দিলে account বন্ধ হতে পারে।</li>
+        <li>Balance শুধু এই panel-এর order-এ ব্যবহার করা যাবে, cash-out করা যাবে না।</li>
+        <li>Platform-এর নিয়ম ভেঙে এমন content-এ order করবেন না; account-এর দায়িত্ব আপনার।</li>
+        <li>দাম ও service যেকোনো সময় বদলাতে পারে; চলমান order-এর দাম বদলাবে না।</li>
+      </ul>
+    </div></div>
+
+    <div id="tab-notifications" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">🔔 Notifications</h3><div id="notifList" style="margin-top:8px"></div>
+    </div></div>
+
+    <div id="tab-account" class="hidden"><div class="card dashCard">
+      <h3 class="cardTitle">👤 Account</h3>
+      <div class="tblWrap"><table><tbody>
+        <tr><td class="muted">Email</td><td><b id="accEmail">—</b></td></tr>
+        <tr><td class="muted">Balance</td><td><b>৳<span id="accBalance">0</span></b></td></tr>
+        <tr><td class="muted">Status</td><td><b>NEW</b></td></tr>
+        <tr><td class="muted">Affiliate code</td><td><b id="accAff">—</b></td></tr>
+      </tbody></table></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn small" data-tab="funds">Add Balance</button>
+        <button class="btn small ghost" data-tab="api">API key</button>
+        <button class="btn small ghost" id="accLogout">Logout</button>
+      </div>
+    </div></div>
   </main>
 </div>
 
@@ -528,6 +716,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, sendSignInLinkToEmail,
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
 let cfg=null, services=[], me=null, auth=null, user=null, platFilter='all', orderQuery='';
+let myOrders=[], svcPage=0; const SVC_PAGE=50;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showMsg(text,ok){const m=$('msg');m.textContent=text;m.className='msg '+(ok?'ok':'err');window.scrollTo({top:0,behavior:'smooth'});}
@@ -541,6 +730,8 @@ async function api(path,opts={}){
 const PLATS=[[/facebook/i,'fb','f','Facebook'],[/youtube/i,'yt','▶','YouTube'],
   [/instagram/i,'ig','◎','Instagram'],[/tiktok/i,'tt','♪','TikTok'],
   [/telegram/i,'tg','✈','Telegram'],[/twitter|\(x\)|\bx\b/i,'tw','𝕏','X']];
+const fmtRate=n=>{const v=Math.max(0.01,parseFloat(n)||0);
+  return v<1?parseFloat(v.toFixed(4)).toString():v.toFixed(2).replace(/\.00$/,'');};
 const platOf=s=>{const t=(s.category+' '+s.name);for(const p of PLATS)if(p[0].test(t))return p;return [null,'other','✦','Other'];};
 
 async function init(){
@@ -587,7 +778,7 @@ function renderBest(){
       ${s.refill?'<span class="tag refill">Refill</span>':''}${s.cancel?'<span class="tag cancel">Cancel</span>':''}
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="meta"><span><b>${pct}%</b> completed</span><span>🕐 ~${3+(s.service%9)}m</span></div>
-      <div class="price">৳${s.rate_bdt_per_1000} <small>/ 1000</small></div></div>`;}).join('');
+      <div class="price">৳${fmtRate(s.rate_bdt_per_1000)} <small>/ 1000</small></div></div>`;}).join('');
 }
 function renderRecent(){
   const sample=[['Facebook Page Likes + Follow',500,'4h 23m','5 min ago'],
@@ -613,7 +804,7 @@ function renderPricing(){
     const p=PLATS.find(x=>x[1]===cls);
     cards.push(`<div class="priceCard"><span class="platBig ${cls}" style="background:${cls==='yt'?'#ff0000':cls==='fb'?'#1877f2':cls==='ig'?'linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)':'#111'}">${p[2]}</span>
       ${cards.length===1?'<span class="pop">Popular</span>':''}
-      <div class="from">Starting From</div><div class="amt">৳${match.rate_bdt_per_1000}</div>
+      <div class="from">Starting From</div><div class="amt">৳${fmtRate(match.rate_bdt_per_1000)}</div>
       <h3>${label}</h3>
       <button class="buy" data-goto-login>Buy Now</button>
       <ul><li><b>✓</b> 100% Safe Delivery</li><li><b>✓</b> ${match.refill?'Refill available':'Fast start'}</li>
@@ -640,9 +831,12 @@ async function render(){
     await loadOrders();await loadDeposits();}catch(e){showMsg(e.message);}}
 }
 async function loadMe(){me=await api('/api/me');
-  $('balance').textContent=Number(me.balance).toFixed(2);
-  $('statBalance').textContent=Number(me.balance).toFixed(2);
-  $('sideBalance').textContent=Number(me.balance).toFixed(2);}
+  const b=Number(me.balance).toFixed(2);
+  $('balance').textContent=b;$('statBalance').textContent=b;$('sideBalance').textContent=b;
+  $('earnBalance').textContent=b;$('accBalance').textContent=b;
+  $('accEmail').textContent=me.email||'';
+  if(me.affiliate_code){$('affCode').textContent=me.affiliate_code;$('accAff').textContent=me.affiliate_code;
+    $('affLink').value=location.origin+'/?ref='+me.affiliate_code;}}
 const PLAT_TILES=[['all','▦','All','#0ea5e9'],['instagram','◎','Instagram','linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)'],
  ['tiktok','♪','TikTok','#111'],['youtube','▶','YouTube','#ff0000'],['facebook','f','Facebook','#1877f2'],
  ['telegram','✈','Telegram','#229ed9'],['twitter','𝕏','Twitter / X','#000'],['spotify','♫','Spotify','#1db954'],
@@ -661,7 +855,7 @@ function fillDashboardServices(){
   const cats=[...new Set(pool.map(s=>s.category))].sort();
   $('catSelect').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')
     ||'<option value="">No category found</option>';
-  fillServiceSelect();renderServices('');renderTopServices();
+  fillServiceSelect();renderServices();renderTopServices();renderBestDash();fillSvcFilters();
 }
 function renderTopServices(){
   const want=[['Facebook Followers',/facebook.*follow/i],['Facebook Views',/facebook.*view/i],
@@ -674,13 +868,13 @@ function renderTopServices(){
     if(!m)return'';const p=platOf(m);const score=64+((m.service*13)%22);const done=80+((m.service*7)%18);
     return `<div class="topRow"><span class="plat ${p[1]}">${p[2]}</span>
      <div style="flex:1;min-width:0"><div class="nm">${label}</div>
-     <div class="sub">৳${m.rate_bdt_per_1000} / 1000 • Min ${m.min}</div></div>
+     <div class="sub">৳${fmtRate(m.rate_bdt_per_1000)} / 1000 • Min ${m.min}</div></div>
      <div class="topScore"><b>${score}</b><small>${done}% done</small></div></div>`;}).join('');
 }
 function fillServiceSelect(){
   const list=services.filter(s=>s.category===$('catSelect').value&&platMatch(s)&&
     (!orderQuery||(s.name+' '+s.category).toLowerCase().includes(orderQuery)));
-  $('serviceSelect').innerHTML=list.map(s=>`<option value="${s.service}">${s.service} - ${esc(s.name)} - ৳${s.rate_bdt_per_1000} per 1000</option>`).join('')
+  $('serviceSelect').innerHTML=list.map(s=>`<option value="${s.service}">${s.service} - ${esc(s.name)} - ৳${fmtRate(s.rate_bdt_per_1000)} per 1000</option>`).join('')
     ||'<option value="">No service found</option>';
   updateCharge();
 }
@@ -695,28 +889,95 @@ function updateCharge(){const s=currentService();
   $('descRefill').textContent=s.refill?'♻️ Refill Available':'♻️ No Refill';
   $('descQuality').textContent=/bot/i.test(s.name)?'⭐ Bot Accounts':/real|hq|high quality/i.test(s.name)?'⭐ High Quality':'⭐ Quality';
   $('minMax').textContent=`Min: ${s.min} - Max: ${s.max}`;
-  $('charge').textContent='৳'+(s.rate_bdt_per_1000*q/1000).toFixed(2);}
-function renderServices(q){
-  const list=services.filter(s=>(s.name+' '+s.category).toLowerCase().includes(q.toLowerCase())).slice(0,120);
-  $('svcGrid').innerHTML=list.map(s=>`<div class="svc"><span class="pill">#${s.service}</span>
-    ${s.refill?'<span class="pill ok">Refill</span>':''}${s.cancel?'<span class="pill">Cancel</span>':''}
-    <div style="margin-top:8px"><b>${esc(s.name)}</b></div>
-    <div class="muted">${esc(s.category)} • Min ${s.min} – Max ${s.max}</div>
-    <div class="price">৳${s.rate_bdt_per_1000} <small class="muted">/ 1000</small></div></div>`).join('')
-    ||'<p class="muted">কিছু পাওয়া যায়নি</p>';
+  $('charge').textContent='৳'+(q?Math.max(0.01,s.rate_bdt_per_1000*q/1000):0).toFixed(2);}
+function fillSvcFilters(){
+  const cats=[...new Set(services.map(x=>x.category))].sort();
+  const cur=$('svcCatFilter').value;
+  $('svcCatFilter').innerHTML='<option value="">All categories</option>'+
+    cats.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+  const plats=[...new Set(services.map(x=>platOf(x)[3]))].sort();
+  const curP=$('svcPlatFilter').value;
+  $('svcPlatFilter').innerHTML='<option value="">All platforms</option>'+
+    plats.map(c=>`<option ${c===curP?'selected':''}>${esc(c)}</option>`).join('');
+}
+function filteredServices(){
+  const q=($('svcSearch').value||'').toLowerCase();
+  const cat=$('svcCatFilter').value, plat=$('svcPlatFilter').value;
+  return services.filter(x=>
+    (!q||(x.service+' '+x.name+' '+x.category).toLowerCase().includes(q))&&
+    (!cat||x.category===cat)&&(!plat||platOf(x)[3]===plat));
+}
+function renderServices(){
+  const list=filteredServices();
+  const pages=Math.max(1,Math.ceil(list.length/SVC_PAGE));
+  if(svcPage>=pages)svcPage=pages-1; if(svcPage<0)svcPage=0;
+  const rows=list.slice(svcPage*SVC_PAGE,(svcPage+1)*SVC_PAGE);
+  $('svcCount').textContent='— '+list.length+' services';
+  $('svcBody').innerHTML=rows.map(x=>`<tr><td><span class="pill">#${x.service}</span></td>
+    <td><b>${esc(x.name)}</b> ${x.refill?'<span class="pill ok">Refill</span>':''}${x.cancel?'<span class="pill">Cancel</span>':''}</td>
+    <td class="muted">${esc(x.category)}</td><td>${x.min}</td><td>${x.max}</td>
+    <td><b>৳${fmtRate(x.rate_bdt_per_1000)}</b></td>
+    <td><button class="btn small" data-order-svc="${x.service}">Order</button></td></tr>`).join('')
+    ||'<tr><td colspan="7">কিছু পাওয়া যায়নি</td></tr>';
+  $('svcPageInfo').textContent='Page '+(svcPage+1)+' / '+pages;
+  document.querySelectorAll('[data-order-svc]').forEach(b=>b.onclick=()=>orderService(b.dataset.orderSvc));
+}
+function orderService(id){
+  const svc=services.find(x=>String(x.service)===String(id));
+  if(!svc)return;
+  platFilter='all';orderQuery='';$('orderSearch').value='';renderPlatTiles();fillDashboardServices();
+  $('catSelect').value=svc.category;fillServiceSelect();
+  $('serviceSelect').value=String(svc.service);updateCharge();
+  switchTab('order');
+  $('link').focus();
+}
+function renderBestDash(){
+  const picks=[];const seen=new Set();
+  for(const x of [...services].sort((a,b)=>a.rate_bdt_per_1000-b.rate_bdt_per_1000)){
+    const pl=platOf(x)[1];if(seen.has(pl)||pl==='other')continue;seen.add(pl);picks.push(x);
+    if(picks.length>=12)break;}
+  $('bestDashGrid').innerHTML=picks.map(x=>{const pl=platOf(x);
+    return `<div class="svc"><span class="plat ${pl[1]}" style="width:38px;height:38px">${pl[2]}</span>
+    <span class="pill">#${x.service}</span>${x.refill?'<span class="pill ok">Refill</span>':''}
+    <div style="margin-top:8px"><b>${esc(x.name)}</b></div>
+    <div class="muted">${esc(x.category)} • Min ${x.min} – Max ${x.max}</div>
+    <div class="price">৳${fmtRate(x.rate_bdt_per_1000)} <small class="muted">/ 1000</small></div>
+    <button class="btn small" style="margin-top:10px" data-order-svc="${x.service}">Order</button></div>`;}).join('');
+  document.querySelectorAll('#bestDashGrid [data-order-svc]').forEach(b=>b.onclick=()=>orderService(b.dataset.orderSvc));
 }
 const pill=st=>{const s=String(st).toLowerCase();
   const c=s.includes('complet')||s==='approved'?'ok':s.includes('cancel')||s==='rejected'?'bad':'wait';
   return `<span class="pill ${c}">${esc(st)}</span>`;};
-async function loadOrders(){const d=await api('/api/orders');
-  $('statOrders').textContent=d.orders.length;
-  $('statSpend').textContent=d.orders.reduce((a,o)=>a+Number(o.charge_bdt||0),0).toFixed(2);
+async function loadOrders(){const d=await api('/api/orders');myOrders=d.orders;
+  $('statOrders').textContent=d.orders.length;$('earnOrders').textContent=d.orders.length;
+  const spend=d.orders.reduce((a,o)=>a+Number(o.charge_bdt||0),0).toFixed(2);
+  $('statSpend').textContent=spend;$('earnSpend').textContent=spend;
   const pct=Math.min(100,d.orders.length*10);
   $('levelPct').textContent=pct+'%';$('levelFill').style.width=pct+'%';
-  $('ordersBody').innerHTML=d.orders.map(o=>`<tr><td>${o.id}</td><td>${esc(o.service_name)}</td>
+  renderOrders();}
+function renderOrders(){
+  const q=($('orderFilter').value||'').toLowerCase();
+  const st=$('orderStatusFilter').value;
+  const list=myOrders.filter(o=>
+    (!q||(o.id+' '+o.service_name+' '+o.link).toLowerCase().includes(q))&&
+    (!st||String(o.status).toLowerCase()===st.toLowerCase()));
+  $('ordersBody').innerHTML=list.map(o=>`<tr><td>${o.id}</td><td>${esc(o.service_name)}</td>
     <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.link)}</td>
-    <td>${o.quantity}</td><td>৳${o.charge_bdt}</td><td>${pill(o.status)}</td></tr>`).join('')
-    ||'<tr><td colspan="6">এখনো অর্ডার নেই</td></tr>';}
+    <td>${o.quantity}</td><td>৳${o.charge_bdt}</td><td>${pill(o.status)}</td>
+    <td>${o.remains??'—'}</td>
+    <td style="white-space:nowrap">
+      <button class="btn small ghost" data-refill="${o.id}">Refill</button>
+      <button class="btn small ghost" data-cancel="${o.id}">Cancel</button></td></tr>`).join('')
+    ||'<tr><td colspan="8">কোনো অর্ডার পাওয়া যায়নি</td></tr>';
+  document.querySelectorAll('[data-refill]').forEach(b=>b.onclick=()=>orderAction(b.dataset.refill,'refill'));
+  document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>orderAction(b.dataset.cancel,'cancel'));
+}
+async function orderAction(id,action){
+  try{await api('/api/orders/'+id+'/'+action,{method:'POST'});
+    showMsg(action==='refill'?'Refill request পাঠানো হয়েছে ✅':'Cancel request পাঠানো হয়েছে ✅',true);
+    await loadOrders();
+  }catch(e){showMsg(e.message);}
+}
 async function loadDeposits(){const d=await api('/api/deposits');
   $('depBody').innerHTML=d.deposits.map(x=>`<tr><td>৳${x.amount_bdt}</td><td>${esc(x.trx_id)}</td>
     <td>${pill(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join('')
@@ -726,13 +987,23 @@ function bindLoginButtons(){
     $('authCard').scrollIntoView({behavior:'smooth',block:'center'});});
 }
 bindLoginButtons();
-const TAB_TITLES={order:'New order',services:'Services List',orders:'My Order',funds:'Add Balance'};
+const TAB_TITLES={order:'New order',services:'Services List',orders:'My Order',funds:'Add Balance',
+ updates:'Updates',support:'Support',statistics:'Statistics',mass:'Mass order',best:'Best Services',
+ earn:'Earn & Rewards',child:'Child panel',affiliates:'Affiliates',api:'API',terms:'Terms',
+ notifications:'Notifications',account:'Account'};
+const ALL_TABS=Object.keys(TAB_TITLES);
 function switchTab(name){
   document.querySelectorAll('.sideMenu [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
-  ['order','services','orders','funds'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==name));
+  ALL_TABS.forEach(n=>{const el=$('tab-'+n);if(el)el.classList.toggle('hidden',n!==name);});
   $('dashTitle').textContent=TAB_TITLES[name]||'New order';
   $('sidebar').classList.remove('open');$('sideOverlay').classList.remove('open');
   window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='updates'||name==='notifications')loadUpdates().catch(e=>showMsg(e.message));
+  if(name==='support')loadTickets().catch(e=>showMsg(e.message));
+  if(name==='statistics')loadStats().catch(e=>showMsg(e.message));
+  if(name==='api')loadApiKey().catch(e=>showMsg(e.message));
+  if(name==='services')renderServices();
+  if(name==='orders')renderOrders();
 }
 document.querySelectorAll('[data-tab]').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>showMsg(b.dataset.soon+' — শীঘ্রই আসছে 🚀',true));
@@ -767,7 +1038,13 @@ $('emailLinkBtn').onclick=async()=>{
 $('catSelect').onchange=fillServiceSelect;
 $('serviceSelect').onchange=updateCharge;
 $('quantity').oninput=updateCharge;
-$('svcSearch').oninput=e=>renderServices(e.target.value);
+$('svcSearch').oninput=()=>{svcPage=0;renderServices();};
+$('svcCatFilter').onchange=()=>{svcPage=0;renderServices();};
+$('svcPlatFilter').onchange=()=>{svcPage=0;renderServices();};
+$('svcPrev').onclick=()=>{svcPage--;renderServices();};
+$('svcNext').onclick=()=>{svcPage++;renderServices();};
+$('orderFilter').oninput=renderOrders;
+$('orderStatusFilter').onchange=renderOrders;
 $('placeOrder').onclick=async()=>{$('placeOrder').disabled=true;
   try{const d=await api('/api/order',{method:'POST',body:JSON.stringify({
       service:$('serviceSelect').value,link:$('link').value.trim(),quantity:$('quantity').value})});
@@ -783,6 +1060,112 @@ $('submitDeposit').onclick=async()=>{$('submitDeposit').disabled=true;
       amount:$('depAmount').value,sender_number:$('depSender').value.trim(),trx_id:$('depTrx').value.trim()})});
     showMsg(d.message,true);await loadDeposits();
   }catch(e){showMsg(e.message);}finally{$('submitDeposit').disabled=false;}};
+
+// ---- updates / notifications ----
+async function loadUpdates(){
+  const d=await api('/api/updates');
+  const html=d.updates.map(u=>`<div class="updateRow"><span class="ic">${u.icon}</span>
+    <div><div>${esc(u.text)}</div><small class="muted">${new Date(u.at).toLocaleString()}</small></div></div>`).join('')
+    ||'<p class="muted" style="padding:14px 0">এখনো কোনো update নেই — order/deposit করলেই এখানে দেখা যাবে।</p>';
+  $('updatesList').innerHTML=html;$('notifList').innerHTML=html;
+}
+// ---- support tickets (local fallback if table missing) ----
+const localTickets=()=>JSON.parse(localStorage.getItem('skyTickets')||'[]');
+async function loadTickets(){
+  let tickets=[],missing=false;
+  try{const d=await api('/api/tickets');tickets=d.tickets;missing=!!d.table_missing;}
+  catch(e){missing=true;}
+  if(missing)tickets=localTickets();
+  $('ticketList').innerHTML=(missing?'<p class="muted" style="margin-bottom:12px">⚠ Ticket system setup বাকি — আপনার ticket এই ফোনেই save হচ্ছে, জরুরি হলে Telegram-এ জানান।</p>':'')+
+    (tickets.map(t=>`<div class="ticket">
+      <div class="row"><b style="flex:1">#${t.id} ${esc(t.subject)}</b>${pill(t.status)}</div>
+      <p class="muted" style="margin-top:8px;line-height:1.6">${esc(t.message)}</p>
+      ${(t.replies||[]).map(r=>`<div class="reply ${r.from==='admin'?'admin':''}">
+        <b>${r.from==='admin'?'Support':'আপনি'}</b> <small class="muted">${new Date(r.at).toLocaleString()}</small>
+        <div>${esc(r.message)}</div></div>`).join('')}
+      ${String(t.id).startsWith('local')?'':`<div class="row" style="margin-top:10px">
+        <input placeholder="Reply লিখুন..." id="reply-${t.id}" style="flex:1;min-width:180px">
+        <button class="btn small" data-reply="${t.id}">Reply</button></div>`}
+    </div>`).join('')||'<p class="muted">এখনো কোনো ticket নেই</p>');
+  document.querySelectorAll('[data-reply]').forEach(b=>b.onclick=async()=>{
+    const msg=$('reply-'+b.dataset.reply).value.trim();if(!msg)return;
+    try{await api('/api/tickets/'+b.dataset.reply+'/reply',{method:'POST',body:JSON.stringify({message:msg})});
+      showMsg('Reply পাঠানো হয়েছে ✅',true);await loadTickets();
+    }catch(e){showMsg(e.message);}});
+}
+$('submitTicket').onclick=async()=>{
+  const subject=$('ticketSubject').value.trim(),message=$('ticketMessage').value.trim();
+  if(!subject||!message)return showMsg('Subject আর message দুটোই লিখুন');
+  $('submitTicket').disabled=true;
+  try{
+    await api('/api/tickets',{method:'POST',body:JSON.stringify({subject,message})});
+    showMsg('Ticket পাঠানো হয়েছে ✅ Support শীঘ্রই উত্তর দেবে',true);
+    $('ticketSubject').value='';$('ticketMessage').value='';await loadTickets();
+  }catch(e){
+    if(/table|setup/i.test(e.message)){
+      const list=localTickets();
+      list.unshift({id:'local-'+Date.now(),subject,message,status:'open',replies:[]});
+      localStorage.setItem('skyTickets',JSON.stringify(list));
+      showMsg('Ticket save হয়েছে (setup বাকি) — জরুরি হলে Telegram-এ জানান',true);
+      $('ticketSubject').value='';$('ticketMessage').value='';await loadTickets();
+    }else showMsg(e.message);
+  }finally{$('submitTicket').disabled=false;}
+};
+// ---- statistics ----
+async function loadStats(){
+  const d=await api('/api/stats');
+  $('stOrders').textContent=d.total_orders;$('stCompleted').textContent=d.completed;
+  $('stPending').textContent=d.pending;$('stSpend').textContent=Number(d.total_spend).toFixed(2);
+  $('statsFeed').innerHTML=(d.recent_completed||[]).map(o=>{
+    const pl=platOf({category:o.service_name,name:o.service_name});
+    return `<div class="updateRow"><span class="ic">✅</span><div>
+      <div><b>${esc(o.service_name)}</b></div>
+      <small class="muted">Qty ${o.quantity} • ${new Date(o.updated_at).toLocaleString()}</small></div></div>`;}).join('')
+    ||'<p class="muted" style="padding:14px 0">এখনো completed order নেই — প্রথম order complete হলেই এখানে দেখা যাবে।</p>';
+}
+// ---- mass order ----
+$('submitMass').onclick=async()=>{
+  const lines=$('massText').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{
+    const parts=x.split('|').map(y=>y.trim());
+    return {service:parts[0],link:parts[1],quantity:parts[2]};});
+  if(!lines.length)return showMsg('আগে order লাইন লিখুন: service | link | quantity');
+  $('submitMass').disabled=true;$('massResults').innerHTML='<p class="muted">Order হচ্ছে…</p>';
+  try{
+    const d=await api('/api/mass-order',{method:'POST',body:JSON.stringify({lines})});
+    $('massResults').innerHTML=d.results.map(r=>r.ok
+      ?`<div class="updateRow"><span class="ic">✅</span><div>Line ${r.line}: Order #${r.order_id} — ৳${r.charge_bdt}</div></div>`
+      :`<div class="updateRow"><span class="ic">❌</span><div>Line ${r.line}: ${esc(r.error)}</div></div>`).join('');
+    showMsg('Mass order শেষ ✅',true);await loadMe();await loadOrders();
+  }catch(e){showMsg(e.message);}finally{$('submitMass').disabled=false;}
+};
+// ---- api key ----
+document.querySelectorAll('.apiBase').forEach(e=>e.textContent=location.origin);
+async function loadApiKey(){
+  const d=await api('/api/apikey');
+  $('apiKeyBox').innerHTML=d.table_missing
+    ?'⚠ API key system setup বাকি (tickets.sql চালাতে হবে)।'
+    :d.has_key?`চালু key: <b>${esc(d.key_prefix)}</b> (তৈরি: ${new Date(d.created_at).toLocaleDateString()}${d.last_used_at?', শেষ ব্যবহার: '+new Date(d.last_used_at).toLocaleString():''})`
+    :'এখনো কোনো key নেই — নিচের button-এ তৈরি করুন।';
+}
+$('genApiKey').onclick=async()=>{
+  if(!confirm('নতুন key তৈরি করলে পুরনো key বন্ধ হয়ে যাবে। চালিয়ে যাবেন?'))return;
+  try{const d=await api('/api/apikey',{method:'POST'});
+    $('apiKeyBox').innerHTML='আপনার নতুন key (এখনই copy করুন):<div class="codeBox" style="margin-top:10px">'+esc(d.api_key)+'</div>';
+    showMsg('API key তৈরি হয়েছে ✅',true);
+  }catch(e){showMsg(e.message);}
+};
+$('revokeApiKey').onclick=async()=>{
+  if(!confirm('API key বন্ধ করে দেবেন?'))return;
+  try{await api('/api/apikey',{method:'DELETE'});showMsg('Key বন্ধ হয়েছে',true);await loadApiKey();}
+  catch(e){showMsg(e.message);}
+};
+// ---- affiliates / account / quick amounts ----
+$('copyAff').onclick=()=>{navigator.clipboard.writeText($('affLink').value);showMsg('Invite link কপি হয়েছে ✅',true);};
+$('accLogout').onclick=async()=>{await signOut(auth);};
+$('quickAmounts').innerHTML=[50,100,200,500,1000,2000].map(a=>
+  `<button type="button" data-quick="${a}">৳${a}</button>`).join('');
+document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{$('depAmount').value=b.dataset.quick;});
+
 init().catch(e=>showMsg(e.message));
 </script>
 </body>
