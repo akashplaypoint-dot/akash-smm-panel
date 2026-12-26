@@ -3,7 +3,8 @@
 নিজের SMM reseller panel — BD SMM Panel API (`https://bdsmmpanel.com/api/v2`) দিয়ে অর্ডার যায়, payment manual bKash (user TrxID দেয়, admin approve করলে balance যোগ হয়)।
 
 ## কীভাবে কাজ করে
-- User signup/login (Supabase Auth) → bKash-এ টাকা পাঠিয়ে TrxID submit করে → admin approve করলে BDT balance যোগ হয়।
+- User login Firebase Auth দিয়ে (Continue with Google + email login link); profile/balance Supabase-এ email দিয়ে map হয়। Public site-এ কোনো Admin panel UI নেই (admin আলাদা site); শুধু owner-only backend admin API আছে deposit approve-এর জন্য।
+- পুরোনো Supabase project-এ একবার `migration-firebase.sql` SQL Editor-এ run করতে হবে। → bKash-এ টাকা পাঠিয়ে TrxID submit করে → admin approve করলে BDT balance যোগ হয়।
 - User অর্ডার দিলে server balance কেটে BD SMM Panel API-তে `action=add` পাঠায়। Upstream fail করলে balance auto-refund।
 - দাম = upstream rate (USD/1000) × (1 + MARKUP_PERCENT%) × USD_BDT_RATE, BDT-তে দেখায়।
 - API key আর Supabase service_role key শুধু server environment-এ থাকে, browser-এ কখনো যায় না।

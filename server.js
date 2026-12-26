@@ -6,19 +6,28 @@
  * - Balance changes are atomic via Postgres functions (setup.sql).
  */
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 
 const PORT = process.env.PORT || 3000;
 const BDSMM_API_KEY = process.env.BDSMM_API_KEY || '';
 const BDSMM_API_URL = process.env.BDSMM_API_URL || 'https://bdsmmpanel.com/api/v2';
-const MARKUP_PERCENT = parseFloat(process.env.MARKUP_PERCENT || '30');
+const MARKUP_PERCENT = parseFloat(process.env.MARKUP_PERCENT || '20');
 const USD_BDT_RATE = parseFloat(process.env.USD_BDT_RATE || '120');
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '')
   .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-const BKASH_NUMBER = process.env.BKASH_NUMBER || '01XXXXXXXXX';
+const BKASH_NUMBER = process.env.BKASH_NUMBER || '01719411980';
+// Firebase Auth (public web config — safe to send to browser)
+const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'akash-smm-panel-8e1e3';
+const FIREBASE_CONFIG = {
+  apiKey: process.env.FIREBASE_API_KEY || 'AIzaSyAx4zSOUEs0OnebwNmKbnGzCaKQimgIsOc',
+  authDomain: process.env.FIREBASE_AUTH_DOMAIN || 'akash-smm-panel-8e1e3.firebaseapp.com',
+  projectId: FIREBASE_PROJECT_ID,
+  appId: process.env.FIREBASE_APP_ID || '1:928269923384:web:ef5ef7b405610fe073a2cd',
+};
 
 let supabaseAdmin = null;
 if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
@@ -76,29 +85,74 @@ async function getServices() {
   return list;
 }
 
-// ---- auth ----
+// ---- auth: Firebase ID token (Google / email-link), Supabase token fallback ----
+let jwksCache = { at: 0, keys: null };
+async function firebaseKeys() {
+  if (jwksCache.keys && Date.now() - jwksCache.at < 60 * 60 * 1000) return jwksCache.keys;
+  const res = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+  const data = await res.json();
+  jwksCache = { at: Date.now(), keys: data.keys || [] };
+  return jwksCache.keys;
+}
+const b64url = (x) => Buffer.from(x.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+async function verifyFirebaseToken(token) {
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('bad token');
+  const header = JSON.parse(b64url(parts[0]).toString());
+  const payload = JSON.parse(b64url(parts[1]).toString());
+  if (header.alg !== 'RS256') throw new Error('bad alg');
+  if (payload.aud !== FIREBASE_PROJECT_ID) throw new Error('bad aud');
+  if (payload.iss !== `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`) throw new Error('bad iss');
+  const now = Math.floor(Date.now() / 1000);
+  if (!payload.exp || payload.exp < now || !payload.sub) throw new Error('expired');
+  const jwk = (await firebaseKeys()).find((k) => k.kid === header.kid);
+  if (!jwk) throw new Error('unknown kid');
+  const key = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), key, b64url(parts[2]));
+  if (!ok) throw new Error('bad signature');
+  if (!payload.email) throw new Error('no email');
+  return { uid: payload.sub, email: String(payload.email).toLowerCase() };
+}
+
 async function requireUser(req, res, next) {
   try {
     if (!supabaseAdmin) return res.status(503).json({ error: 'Server is not configured yet (Supabase env missing)' });
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Login required' });
-    const { data, error } = await supabaseAdmin.auth.getUser(token);
-    if (error || !data.user) return res.status(401).json({ error: 'Session expired, login again' });
-    req.user = data.user;
-    // ensure profile row exists
-    const isAdmin = ADMIN_EMAILS.includes((data.user.email || '').toLowerCase());
-    const { data: profile, error: pErr } = await supabaseAdmin
-      .from('smm_profiles')
-      .upsert({ id: data.user.id, email: data.user.email, is_admin: isAdmin }, { onConflict: 'id' })
-      .select()
-      .single();
-    if (pErr) throw pErr;
+    let email = null, firebaseUid = null, supabaseId = null;
+    try {
+      const fb = await verifyFirebaseToken(token);
+      email = fb.email; firebaseUid = fb.uid;
+    } catch (_) {
+      const { data, error } = await supabaseAdmin.auth.getUser(token);
+      if (error || !data.user) return res.status(401).json({ error: 'Session expired, login again' });
+      email = (data.user.email || '').toLowerCase(); supabaseId = data.user.id;
+    }
+    const isAdmin = ADMIN_EMAILS.includes(email);
+    // Map to profile by email (Firebase users have no auth.users row)
+    let { data: profile } = await supabaseAdmin.from('smm_profiles').select('*').eq('email', email).maybeSingle();
+    if (!profile) {
+      const row = { email, is_admin: isAdmin };
+      if (supabaseId) row.id = supabaseId;
+      if (firebaseUid) row.firebase_uid = firebaseUid;
+      const ins = await supabaseAdmin.from('smm_profiles').insert(row).select().single();
+      if (ins.error) {
+        // firebase_uid column may not exist before migration — retry without it
+        delete row.firebase_uid;
+        const retry = await supabaseAdmin.from('smm_profiles').insert(row).select().single();
+        if (retry.error) throw retry.error;
+        profile = retry.data;
+      } else profile = ins.data;
+    } else if (firebaseUid && !profile.firebase_uid) {
+      await supabaseAdmin.from('smm_profiles').update({ firebase_uid: firebaseUid }).eq('id', profile.id).then(() => {}, () => {});
+    }
+    req.user = { id: profile.id, email };
     req.profile = profile;
     req.isAdmin = isAdmin || profile.is_admin;
     next();
   } catch (err) {
     console.error('auth error', err.message);
-    res.status(500).json({ error: 'Auth check failed' });
+    res.status(500).json({ error: 'Auth check failed: ' + err.message });
   }
 }
 function requireAdmin(req, res, next) {
@@ -121,8 +175,7 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/config', (req, res) => {
   res.json({
-    supabase_url: SUPABASE_URL,
-    supabase_anon_key: SUPABASE_ANON_KEY,
+    firebase: FIREBASE_CONFIG,
     bkash_number: BKASH_NUMBER,
     currency: 'BDT',
   });

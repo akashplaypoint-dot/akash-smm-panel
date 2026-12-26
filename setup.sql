@@ -7,8 +7,9 @@
 
 -- Profiles: one row per user, holds BDT balance
 create table if not exists public.smm_profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
+  id uuid primary key default gen_random_uuid(),
   email text not null,
+  firebase_uid text,
   balance numeric(14,2) not null default 0 check (balance >= 0),
   is_admin boolean not null default false,
   created_at timestamptz not null default now()
@@ -30,6 +31,7 @@ create table if not exists public.smm_orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create unique index if not exists smm_profiles_email_key on public.smm_profiles (lower(email));
 create index if not exists smm_orders_user_idx on public.smm_orders(user_id, created_at desc);
 
 -- Manual bKash deposit requests (user sends money, submits TrxID, admin approves)

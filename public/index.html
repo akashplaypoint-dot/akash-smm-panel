@@ -5,177 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AKASH SMM Panel — ফলোয়ার, লাইক, ভিউ সব এক জায়গায়</title>
 <meta name="description" content="AKASH SMM Panel: Facebook, YouTube, Instagram, TikTok সার্ভিস সস্তায়। bKash দিয়ে পেমেন্ট।">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#070b1a;--card:#101736;--card2:#161f47;--line:#26306b;--text:#eef1ff;--muted:#9aa6d8;--accent:#6d5cff;--accent2:#00d4ff;--green:#22c55e;--red:#ef4444;--bkash:#e2136e}
+:root{--blue:#0ea5e9;--blue2:#0284c7;--ink:#0f2a43;--muted:#5b7a94;--line:#d7e9f5;--green:#16a34a;--red:#dc2626;--bkash:#e2136e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1e7a55,transparent),radial-gradient(700px 400px at -10% 20%,#003d5c55,transparent),var(--bg);color:var(--text);min-height:100vh}
-a{color:var(--accent2);text-decoration:none}
-header{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);background:#070b1acc;border-bottom:1px solid var(--line)}
-.nav{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px}
-.logo{font-weight:900;font-size:20px;letter-spacing:.5px}
-.logo span{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);min-height:100vh;background:#eaf6fe;background-image:radial-gradient(#bfe3f7 1.6px,transparent 1.6px);background-size:22px 22px}
+a{color:var(--blue2);text-decoration:none}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 14px #0284c714}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.logo{font-weight:900;font-size:21px}.logo span{color:var(--blue)}
 .nav .sp{flex:1}
-.balance{background:var(--card2);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-weight:700}
-.btn{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0;padding:11px 20px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+.balance{background:#e0f2fe;border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-weight:800}
+.btn{background:linear-gradient(180deg,#38bdf8,var(--blue2));color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:800;cursor:pointer;font-size:15px;box-shadow:0 6px 16px #0284c733}
 .btn:disabled{opacity:.55;cursor:wait}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
-.btn.small{padding:7px 14px;font-size:13px;border-radius:9px}
-.btn.green{background:var(--green)} .btn.red{background:var(--red)}
-main{max-width:1100px;margin:auto;padding:20px 16px 90px}
-.hero{text-align:center;padding:34px 10px 22px}
-.hero h1{font-size:clamp(28px,6vw,46px);line-height:1.15}
-.hero h1 span{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.btn.small{padding:8px 15px;font-size:13px;border-radius:9px}
+.btn.google{background:#fff;color:#1f2937;border:1px solid #d1d5db;box-shadow:0 2px 8px #00000014;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.layout{max-width:1180px;margin:auto;display:grid;grid-template-columns:210px 1fr;gap:18px;padding:20px 16px 90px}
+aside{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;height:fit-content;position:sticky;top:78px}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;border-radius:11px;font-weight:700;color:var(--muted);cursor:pointer;font-size:15px}
+aside button.on{background:#e0f2fe;color:var(--blue2)}
+.hero{background:linear-gradient(135deg,#fff,#e0f2fe);border:1px solid var(--line);border-radius:22px;padding:30px 24px;margin-bottom:16px}
+.hero h1{font-size:clamp(27px,5vw,44px);line-height:1.15}.hero h1 span{color:var(--blue)}
 .hero p{color:var(--muted);margin-top:10px;font-size:16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
-.tab{background:var(--card);border:1px solid var(--line);color:var(--muted);padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700}
-.tab.on{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px #0284c70f}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat{background:#f0f9ff;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
 .stat b{font-size:24px;display:block}.stat small{color:var(--muted)}
 label{display:block;color:var(--muted);font-size:13px;font-weight:700;margin:14px 0 6px}
-input,select{width:100%;background:#0b1130;border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:12px;font-size:15px}
-input:focus,select:focus{outline:2px solid var(--accent)}
+input,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);padding:12px 14px;border-radius:12px;font-size:15px}
+input:focus,select:focus{outline:2px solid var(--blue)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:var(--card2);border:1px solid var(--line)}
-.pill.ok{color:var(--green)} .pill.bad{color:var(--red)} .pill.wait{color:#fbbf24}
-.msg{padding:12px 16px;border-radius:12px;margin:14px 0;display:none;font-weight:600}
-.msg.err{display:block;background:#ef444422;border:1px solid var(--red);color:#fca5a5}
-.msg.ok{display:block;background:#22c55e22;border:1px solid var(--green);color:#86efac}
-.bkash{background:linear-gradient(135deg,#e2136e,#8f0a45);border-radius:18px;padding:22px;text-align:center}
+th{color:var(--muted);font-size:12px;text-transform:uppercase}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.svc{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fbfdff}
+.svc b{color:var(--blue2)} .svc .price{font-size:19px;font-weight:900;margin-top:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#e0f2fe}
+.pill.ok{color:var(--green)} .pill.bad{color:var(--red)} .pill.wait{color:#b45309}
+.msg{padding:12px 16px;border-radius:12px;margin:0 0 14px;display:none;font-weight:600;background:#fff}
+.msg.err{display:block;border:1px solid var(--red);color:var(--red)}
+.msg.ok{display:block;border:1px solid var(--green);color:var(--green)}
+.bkash{background:linear-gradient(135deg,#e2136e,#8f0a45);color:#fff;border-radius:18px;padding:22px;text-align:center}
 .bkash .num{font-size:30px;font-weight:900;letter-spacing:1px;margin:8px 0}
-.hidden{display:none!important}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.muted{color:var(--muted);font-size:14px}
+.hidden{display:none!important}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:14px}.or{text-align:center;color:var(--muted);margin:16px 0;font-weight:700}
 footer{text-align:center;color:var(--muted);padding:26px;font-size:13px}
-@media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}.nav{gap:8px}.logo{font-size:17px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static;display:flex;overflow-x:auto}aside button{white-space:nowrap;width:auto}}
 </style>
 </head>
 <body>
 <header><div class="nav">
   <div class="logo">AKASH <span>SMM PANEL</span></div><div class="sp"></div>
   <div id="balanceBox" class="balance hidden">৳<span id="balance">0</span></div>
-  <button id="loginBtn" class="btn small">Login / Sign up</button>
+  <button id="loginBtn" class="btn small">Login</button>
   <button id="logoutBtn" class="btn small ghost hidden">Logout</button>
 </div></header>
 
-<main>
-  <section class="hero">
-    <h1>সোশ্যাল মিডিয়া গ্রোথ<br><span>সবচেয়ে কম দামে</span></h1>
-    <p>Facebook • YouTube • Instagram • TikTok — ফলোয়ার, লাইক, ভিউ, সাবস্ক্রাইবার। bKash দিয়ে সহজ পেমেন্ট, অর্ডার শুরু সাথে সাথে।</p>
-  </section>
+<div class="layout">
+  <aside id="sidebar" class="hidden">
+    <button data-tab="order" class="on">🛒 New Order</button>
+    <button data-tab="services">📋 Services</button>
+    <button data-tab="orders">📦 My Orders</button>
+    <button data-tab="funds">💳 Add Funds</button>
+  </aside>
+  <main>
+    <section class="hero">
+      <h1>সোশ্যাল মিডিয়া গ্রোথ<br><span>সবচেয়ে কম দামে</span></h1>
+      <p>Facebook • YouTube • Instagram • TikTok — ফলোয়ার, লাইক, ভিউ, সাবস্ক্রাইবার। bKash দিয়ে সহজ পেমেন্ট।</p>
+    </section>
+    <div id="msg" class="msg"></div>
 
-  <div id="msg" class="msg"></div>
+    <!-- AUTH: Continue with Google + email login link -->
+    <section id="authCard" class="card" style="max-width:460px;margin:auto">
+      <h2 style="text-align:center;margin-bottom:18px">Login / Sign up</h2>
+      <button id="googleBtn" class="btn google">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Continue with Google
+      </button>
+      <div class="or">— অথবা ইমেইল দিয়ে —</div>
+      <label>Email</label>
+      <input id="email" type="email" placeholder="you@gmail.com" autocomplete="email">
+      <div style="height:14px"></div>
+      <button id="emailLinkBtn" class="btn" style="width:100%">ইমেইলে Login Link পাঠান</button>
+      <p class="muted" style="text-align:center;margin-top:12px">Password লাগবে না — আপনার mail-এ login link যাবে, link-এ click করলেই ঢুকে যাবেন।</p>
+    </section>
 
-  <!-- AUTH -->
-  <section id="authCard" class="card hidden" style="max-width:440px;margin:auto">
-    <h2 id="authTitle">Login</h2>
-    <label>Email</label><input id="email" type="email" placeholder="you@gmail.com" autocomplete="email">
-    <label>Password</label><input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
-    <div style="height:16px"></div>
-    <button id="authSubmit" class="btn" style="width:100%">Login</button>
-    <p class="muted" style="text-align:center;margin-top:14px">
-      <a href="#" id="authToggle">নতুন অ্যাকাউন্ট খুলুন (Sign up)</a>
-    </p>
-  </section>
-
-  <!-- APP -->
-  <section id="app" class="hidden">
-    <div class="tabs">
-      <button class="tab on" data-tab="order">🛒 New Order</button>
-      <button class="tab" data-tab="services">📋 Services</button>
-      <button class="tab" data-tab="orders">📦 My Orders</button>
-      <button class="tab" data-tab="funds">💳 Add Funds (bKash)</button>
-      <button class="tab hidden" data-tab="admin" id="adminTab">🛠 Admin</button>
-    </div>
-
-    <div id="tab-order">
-      <div class="grid" style="margin-bottom:16px">
-        <div class="stat"><b>৳<span id="statBalance">0</span></b><small>আপনার Balance</small></div>
-        <div class="stat"><b id="statServices">—</b><small>সার্ভিস আছে</small></div>
-        <div class="stat"><b id="statOrders">—</b><small>মোট অর্ডার</small></div>
+    <!-- APP -->
+    <section id="app" class="hidden">
+      <div id="tab-order">
+        <div class="grid" style="margin-bottom:16px">
+          <div class="stat"><b>৳<span id="statBalance">0</span></b><small>আপনার Balance</small></div>
+          <div class="stat"><b id="statServices">—</b><small>সার্ভিস আছে</small></div>
+          <div class="stat"><b id="statOrders">—</b><small>মোট অর্ডার</small></div>
+        </div>
+        <div class="card">
+          <h2>🛒 New Order</h2>
+          <label>Category</label><select id="catSelect"></select>
+          <label>Service</label><select id="serviceSelect"></select>
+          <p class="muted" id="serviceInfo" style="margin-top:8px"></p>
+          <label>Link (পেজ / প্রোফাইল / ভিডিওর লিংক)</label>
+          <input id="link" placeholder="https://facebook.com/yourpage">
+          <label>Quantity (পরিমাণ)</label>
+          <input id="quantity" type="number" min="1" placeholder="1000">
+          <p style="margin:16px 0;font-size:18px">মোট খরচ: <b id="charge">৳0</b></p>
+          <button id="placeOrder" class="btn" style="width:100%">অর্ডার করুন</button>
+        </div>
       </div>
-      <div class="card">
-        <h2>নতুন অর্ডার করুন</h2>
-        <label>Category</label><select id="catSelect"></select>
-        <label>Service</label><select id="serviceSelect"></select>
-        <p class="muted" id="serviceInfo" style="margin-top:8px"></p>
-        <label>Link (পেজ / প্রোফাইল / ভিডিওর লিংক)</label>
-        <input id="link" placeholder="https://facebook.com/yourpage">
-        <label>Quantity (পরিমাণ)</label>
-        <input id="quantity" type="number" min="1" placeholder="1000">
-        <p style="margin:16px 0;font-size:18px">মোট খরচ: <b id="charge">৳0</b></p>
-        <button id="placeOrder" class="btn" style="width:100%">অর্ডার করুন</button>
-      </div>
-    </div>
 
-    <div id="tab-services" class="hidden">
-      <div class="card">
-        <h2>সব সার্ভিস ও দাম</h2>
-        <label>Search</label><input id="svcSearch" placeholder="facebook followers, youtube views...">
-        <div style="overflow-x:auto;margin-top:14px"><table>
-          <thead><tr><th>ID</th><th>Service</th><th>Category</th><th>দাম / 1000</th><th>Min–Max</th></tr></thead>
-          <tbody id="svcBody"></tbody>
-        </table></div>
+      <div id="tab-services" class="hidden">
+        <div class="card">
+          <h2>📋 সব সার্ভিস ও দাম</h2>
+          <label>Search</label><input id="svcSearch" placeholder="facebook followers, youtube views...">
+          <div class="svc-grid" id="svcGrid"></div>
+        </div>
       </div>
-    </div>
 
-    <div id="tab-orders" class="hidden">
-      <div class="card">
-        <div class="row"><h2 style="flex:1">আমার অর্ডার</h2>
-        <button id="refreshOrders" class="btn small ghost">↻ Status Refresh</button></div>
-        <div style="overflow-x:auto;margin-top:14px"><table>
-          <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th></tr></thead>
-          <tbody id="ordersBody"></tbody>
-        </table></div>
+      <div id="tab-orders" class="hidden">
+        <div class="card">
+          <div class="row"><h2 style="flex:1">📦 আমার অর্ডার</h2>
+          <button id="refreshOrders" class="btn small ghost">↻ Status Refresh</button></div>
+          <div style="overflow-x:auto;margin-top:14px"><table>
+            <thead><tr><th>ID</th><th>Service</th><th>Link</th><th>Qty</th><th>খরচ</th><th>Status</th></tr></thead>
+            <tbody id="ordersBody"></tbody>
+          </table></div>
+        </div>
       </div>
-    </div>
 
-    <div id="tab-funds" class="hidden">
-      <div class="bkash">
-        <div>প্রথমে এই bKash নম্বরে <b>Send Money</b> করুন</div>
-        <div class="num" id="bkashNumber">01XXXXXXXXX</div>
-        <button class="btn small ghost" id="copyBkash" style="background:#ffffff22;color:#fff">নম্বর কপি করুন</button>
+      <div id="tab-funds" class="hidden">
+        <div class="bkash">
+          <div>প্রথমে এই bKash নম্বরে <b>Send Money</b> করুন</div>
+          <div class="num" id="bkashNumber">01719411980</div>
+          <button class="btn small ghost" id="copyBkash">নম্বর কপি করুন</button>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>টাকা পাঠানোর পর এখানে তথ্য দিন</h2>
+          <label>পরিমাণ (৳)</label><input id="depAmount" type="number" min="10" placeholder="100">
+          <label>আপনার bKash নম্বর</label><input id="depSender" placeholder="01XXXXXXXXX">
+          <label>Transaction ID (TrxID)</label><input id="depTrx" placeholder="যেমন: 9HX7K2LMNP">
+          <div style="height:16px"></div>
+          <button id="submitDeposit" class="btn" style="width:100%">Deposit Request পাঠান</button>
+          <p class="muted" style="margin-top:10px">যাচাই করে approve করলেই balance যোগ হবে।</p>
+        </div>
+        <div class="card"><h2>আমার Deposit</h2>
+          <div style="overflow-x:auto;margin-top:12px"><table>
+            <thead><tr><th>পরিমাণ</th><th>TrxID</th><th>Status</th><th>তারিখ</th></tr></thead>
+            <tbody id="depBody"></tbody></table></div>
+        </div>
       </div>
-      <div class="card" style="margin-top:16px">
-        <h2>টাকা পাঠানোর পর এখানে তথ্য দিন</h2>
-        <label>পরিমাণ (৳)</label><input id="depAmount" type="number" min="10" placeholder="100">
-        <label>আপনার bKash নম্বর (যেখান থেকে পাঠিয়েছেন)</label><input id="depSender" placeholder="01XXXXXXXXX">
-        <label>Transaction ID (TrxID)</label><input id="depTrx" placeholder="যেমন: 9HX7K2LMNP">
-        <div style="height:16px"></div>
-        <button id="submitDeposit" class="btn" style="width:100%">Deposit Request পাঠান</button>
-        <p class="muted" style="margin-top:10px">Admin যাচাই করে approve করলেই balance যোগ হবে। ভুল TrxID দিলে approve হবে না।</p>
-      </div>
-      <div class="card"><h2>আমার Deposit</h2>
-        <div style="overflow-x:auto;margin-top:12px"><table>
-          <thead><tr><th>পরিমাণ</th><th>TrxID</th><th>Status</th><th>তারিখ</th></tr></thead>
-          <tbody id="depBody"></tbody></table></div>
-      </div>
-    </div>
+    </section>
+  </main>
+</div>
+<footer>© AKASH SMM Panel • AKASH EXPRESS</footer>
 
-    <div id="tab-admin" class="hidden">
-      <div class="grid" id="adminStats" style="margin-bottom:16px"></div>
-      <div class="card"><h2>Deposit Requests</h2>
-        <div style="overflow-x:auto;margin-top:12px"><table>
-          <thead><tr><th>User</th><th>পরিমাণ</th><th>Sender</th><th>TrxID</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="adminDepBody"></tbody></table></div>
-      </div>
-    </div>
-  </section>
-</main>
-<footer>© AKASH SMM Panel • AKASH EXPRESS • সাপোর্টের জন্য পেজে মেসেজ করুন</footer>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, sendSignInLinkToEmail,
+         isSignInWithEmailLink, signInWithEmailLink, onAuthStateChanged, signOut }
+  from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
-<script>
-let sb=null, cfg=null, services=[], me=null, authMode='login';
+let cfg=null, services=[], me=null, auth=null, user=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showMsg(text,ok){const m=$('msg');m.textContent=text;m.className='msg '+(ok?'ok':'err');window.scrollTo({top:0,behavior:'smooth'});}
-async function token(){const{data}=await sb.auth.getSession();return data.session?.access_token||'';}
 async function api(path,opts={}){
-  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token(),...(opts.headers||{})}});
+  const t=user?await user.getIdToken():'';
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,...(opts.headers||{})}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error||('Error '+r.status));
   return d;
@@ -183,133 +177,119 @@ async function api(path,opts={}){
 async function init(){
   cfg=await (await fetch('/api/config')).json();
   $('bkashNumber').textContent=cfg.bkash_number;
-  if(cfg.supabase_url&&cfg.supabase_anon_key){
-    sb=window.supabase.createClient(cfg.supabase_url,cfg.supabase_anon_key);
-    sb.auth.onAuthStateChange(()=>render());
+  const app=initializeApp(cfg.firebase);
+  auth=getAuth(app);
+  // Complete email-link sign-in if returning from mail
+  if(isSignInWithEmailLink(auth,location.href)){
+    let email=localStorage.getItem('smmEmail');
+    if(!email) email=prompt('আপনার email লিখুন (যেটায় link পাঠানো হয়েছিল)');
+    if(email){
+      try{await signInWithEmailLink(auth,email,location.href);
+        localStorage.removeItem('smmEmail');
+        history.replaceState({},'',location.pathname);
+        showMsg('স্বাগতম! ✅ Login হয়ে গেছে',true);
+      }catch(e){showMsg('Login link কাজ করেনি: '+e.message);}
+    }
   }
-  render();
+  onAuthStateChanged(auth,async u=>{user=u;render();});
 }
 async function render(){
-  const{data}=sb?await sb.auth.getSession():{data:{}};
-  const logged=!!data.session;
+  const logged=!!user;
   $('loginBtn').classList.toggle('hidden',logged);
   $('logoutBtn').classList.toggle('hidden',!logged);
   $('balanceBox').classList.toggle('hidden',!logged);
   $('app').classList.toggle('hidden',!logged);
-  $('authCard').classList.add('hidden');
-  if(logged){await loadMe();await loadServices();await loadOrders();await loadDeposits();}
+  $('sidebar').classList.toggle('hidden',!logged);
+  $('authCard').classList.toggle('hidden',logged);
+  if(logged){try{await loadMe();await loadServices();await loadOrders();await loadDeposits();}
+    catch(e){showMsg(e.message);}}
 }
-async function loadMe(){
-  me=await api('/api/me');
+async function loadMe(){me=await api('/api/me');
   $('balance').textContent=Number(me.balance).toFixed(2);
-  $('statBalance').textContent=Number(me.balance).toFixed(2);
-  $('adminTab').classList.toggle('hidden',!me.is_admin);
-}
+  $('statBalance').textContent=Number(me.balance).toFixed(2);}
 async function loadServices(){
-  try{
-    const d=await (await fetch('/api/services')).json();
-    if(d.error) throw new Error(d.error);
-    services=d.services;
-    $('statServices').textContent=services.length;
-    const cats=[...new Set(services.map(s=>s.category))].sort();
-    $('catSelect').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
-    fillServiceSelect();renderServiceTable('');
-  }catch(e){showMsg('সার্ভিস লোড হয়নি: '+e.message);}
+  const d=await (await fetch('/api/services')).json();
+  if(d.error) throw new Error(d.error);
+  services=d.services;$('statServices').textContent=services.length;
+  const cats=[...new Set(services.map(s=>s.category))].sort();
+  $('catSelect').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  fillServiceSelect();renderServices('');
 }
 function fillServiceSelect(){
-  const cat=$('catSelect').value;
-  const list=services.filter(s=>s.category===cat);
+  const list=services.filter(s=>s.category===$('catSelect').value);
   $('serviceSelect').innerHTML=list.map(s=>`<option value="${s.service}">#${s.service} — ${esc(s.name)} — ৳${s.rate_bdt_per_1000}/1000</option>`).join('');
   updateCharge();
 }
-function currentService(){return services.find(s=>String(s.service)===$('serviceSelect').value);}
-function updateCharge(){
-  const s=currentService();if(!s)return;
-  $('serviceInfo').textContent=`দাম: ৳${s.rate_bdt_per_1000} প্রতি 1000 • Min ${s.min} • Max ${s.max}${s.refill?' • Refill আছে':''}`;
+const currentService=()=>services.find(s=>String(s.service)===$('serviceSelect').value);
+function updateCharge(){const s=currentService();if(!s)return;
+  $('serviceInfo').textContent=`দাম: ৳${s.rate_bdt_per_1000} প্রতি 1000 • Min ${s.min} • Max ${s.max}${s.refill?' • Refill আছে':''}${s.cancel?' • Cancel আছে':''}`;
   const q=parseInt($('quantity').value)||0;
-  $('charge').textContent='৳'+(s.rate_bdt_per_1000*q/1000).toFixed(2);
+  $('charge').textContent='৳'+(s.rate_bdt_per_1000*q/1000).toFixed(2);}
+function renderServices(q){
+  const list=services.filter(s=>(s.name+' '+s.category).toLowerCase().includes(q.toLowerCase())).slice(0,120);
+  $('svcGrid').innerHTML=list.map(s=>`<div class="svc"><span class="pill">#${s.service}</span>
+    ${s.refill?'<span class="pill ok">Refill</span>':''}${s.cancel?'<span class="pill">Cancel</span>':''}
+    <div style="margin-top:8px"><b>${esc(s.name)}</b></div>
+    <div class="muted">${esc(s.category)} • Min ${s.min} – Max ${s.max}</div>
+    <div class="price">৳${s.rate_bdt_per_1000} <small class="muted">/ 1000</small></div></div>`).join('')
+    ||'<p class="muted">কিছু পাওয়া যায়নি</p>';
 }
-function renderServiceTable(q){
-  const list=services.filter(s=>(s.name+' '+s.category).toLowerCase().includes(q.toLowerCase())).slice(0,300);
-  $('svcBody').innerHTML=list.map(s=>`<tr><td>${s.service}</td><td>${esc(s.name)}</td><td>${esc(s.category)}</td><td><b>৳${s.rate_bdt_per_1000}</b></td><td>${s.min}–${s.max}</td></tr>`).join('')||'<tr><td colspan="5">কিছু পাওয়া যায়নি</td></tr>';
-}
-const pill=st=>{const s=String(st).toLowerCase();const c=s.includes('complet')||s==='approved'?'ok':s.includes('cancel')||s==='rejected'?'bad':'wait';return `<span class="pill ${c}">${esc(st)}</span>`;};
-async function loadOrders(){
-  const d=await api('/api/orders');
+const pill=st=>{const s=String(st).toLowerCase();
+  const c=s.includes('complet')||s==='approved'?'ok':s.includes('cancel')||s==='rejected'?'bad':'wait';
+  return `<span class="pill ${c}">${esc(st)}</span>`;};
+async function loadOrders(){const d=await api('/api/orders');
   $('statOrders').textContent=d.orders.length;
-  $('ordersBody').innerHTML=d.orders.map(o=>`<tr><td>${o.id}</td><td>${esc(o.service_name)}</td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.link)}</td><td>${o.quantity}</td><td>৳${o.charge_bdt}</td><td>${pill(o.status)}</td></tr>`).join('')||'<tr><td colspan="6">এখনো অর্ডার নেই</td></tr>';
-}
-async function loadDeposits(){
-  const d=await api('/api/deposits');
-  $('depBody').innerHTML=d.deposits.map(x=>`<tr><td>৳${x.amount_bdt}</td><td>${esc(x.trx_id)}</td><td>${pill(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan="4">এখনো deposit নেই</td></tr>';
-}
-async function loadAdmin(){
-  const o=await api('/api/admin/overview');
-  $('adminStats').innerHTML=`
-    <div class="stat"><b>${o.users??'—'}</b><small>Users</small></div>
-    <div class="stat"><b>${o.orders??'—'}</b><small>Orders</small></div>
-    <div class="stat"><b>${o.pending_deposits??'—'}</b><small>Pending Deposits</small></div>
-    <div class="stat"><b>${o.upstream_balance?('$'+o.upstream_balance.balance):'—'}</b><small>BD SMM Balance</small></div>`;
-  const d=await api('/api/admin/deposits');
-  $('adminDepBody').innerHTML=d.deposits.map(x=>`<tr>
-    <td>${esc(x.smm_profiles?.email||'')}</td><td>৳${x.amount_bdt}</td><td>${esc(x.sender_number)}</td>
-    <td>${esc(x.trx_id)}</td><td>${pill(x.status)}</td>
-    <td>${x.status==='pending'?`<button class="btn small green" onclick="reviewDep(${x.id},'approve')">Approve</button> <button class="btn small red" onclick="reviewDep(${x.id},'reject')">Reject</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6">কোনো request নেই</td></tr>';
-}
-window.reviewDep=async(id,action)=>{
-  try{await api(`/api/admin/deposits/${id}/${action}`,{method:'POST'});showMsg('হয়ে গেছে ✅',true);loadAdmin();loadMe();}
-  catch(e){showMsg(e.message);}
-};
+  $('ordersBody').innerHTML=d.orders.map(o=>`<tr><td>${o.id}</td><td>${esc(o.service_name)}</td>
+    <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(o.link)}</td>
+    <td>${o.quantity}</td><td>৳${o.charge_bdt}</td><td>${pill(o.status)}</td></tr>`).join('')
+    ||'<tr><td colspan="6">এখনো অর্ডার নেই</td></tr>';}
+async function loadDeposits(){const d=await api('/api/deposits');
+  $('depBody').innerHTML=d.deposits.map(x=>`<tr><td>৳${x.amount_bdt}</td><td>${esc(x.trx_id)}</td>
+    <td>${pill(x.status)}</td><td>${new Date(x.created_at).toLocaleDateString()}</td></tr>`).join('')
+    ||'<tr><td colspan="4">এখনো deposit নেই</td></tr>';}
+
 // events
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
-  ['order','services','orders','funds','admin'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));
-  if(t.dataset.tab==='admin')loadAdmin().catch(e=>showMsg(e.message));
-});
-$('loginBtn').onclick=()=>{$('authCard').classList.remove('hidden');$('authCard').scrollIntoView({behavior:'smooth'});};
-$('logoutBtn').onclick=async()=>{await sb.auth.signOut();render();};
-$('authToggle').onclick=e=>{e.preventDefault();authMode=authMode==='login'?'signup':'login';
-  $('authTitle').textContent=authMode==='login'?'Login':'Sign up';
-  $('authSubmit').textContent=authMode==='login'?'Login':'Sign up';
-  $('authToggle').textContent=authMode==='login'?'নতুন অ্যাকাউন্ট খুলুন (Sign up)':'আগে থেকেই অ্যাকাউন্ট আছে? Login';};
-$('authSubmit').onclick=async()=>{
-  const email=$('email').value.trim(),password=$('password').value;
-  if(!sb)return showMsg('Server এখনো configure হয়নি');
-  $('authSubmit').disabled=true;
+document.querySelectorAll('aside button').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('aside button').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  ['order','services','orders','funds'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==t.dataset.tab));});
+$('loginBtn').onclick=()=>$('authCard').scrollIntoView({behavior:'smooth'});
+$('logoutBtn').onclick=async()=>{await signOut(auth);};
+$('googleBtn').onclick=async()=>{
+  $('googleBtn').disabled=true;
+  try{await signInWithPopup(auth,new GoogleAuthProvider());showMsg('স্বাগতম! ✅',true);}
+  catch(e){showMsg(e.code==='auth/unauthorized-domain'
+    ?'এই domain Firebase-এ authorized নয় — আমাদের জানান ('+location.hostname+')'
+    :'Google login হয়নি: '+e.message);}
+  finally{$('googleBtn').disabled=false;}};
+$('emailLinkBtn').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return showMsg('সঠিক email লিখুন');
+  $('emailLinkBtn').disabled=true;
   try{
-    const fn=authMode==='login'?sb.auth.signInWithPassword({email,password}):sb.auth.signUp({email,password});
-    const{data,error}=await fn;if(error)throw error;
-    if(authMode==='signup'&&!data.session)showMsg('অ্যাকাউন্ট তৈরি হয়েছে ✅ Email confirm করে login করুন (যদি confirm চায়)।',true);
-    else showMsg('স্বাগতম! ✅',true);
-    render();
-  }catch(e){showMsg(e.message);}finally{$('authSubmit').disabled=false;}
-};
+    await sendSignInLinkToEmail(auth,email,{url:location.origin+'/',handleCodeInApp:true});
+    localStorage.setItem('smmEmail',email);
+    showMsg('✅ Login link আপনার mail-এ পাঠানো হয়েছে। Inbox/Spam দেখে link-এ click করুন।',true);
+  }catch(e){showMsg('Mail পাঠানো যায়নি: '+e.message);}
+  finally{$('emailLinkBtn').disabled=false;}};
 $('catSelect').onchange=fillServiceSelect;
 $('serviceSelect').onchange=updateCharge;
 $('quantity').oninput=updateCharge;
-$('svcSearch').oninput=e=>renderServiceTable(e.target.value);
-$('placeOrder').onclick=async()=>{
-  $('placeOrder').disabled=true;
-  try{
-    const d=await api('/api/order',{method:'POST',body:JSON.stringify({
+$('svcSearch').oninput=e=>renderServices(e.target.value);
+$('placeOrder').onclick=async()=>{$('placeOrder').disabled=true;
+  try{const d=await api('/api/order',{method:'POST',body:JSON.stringify({
       service:$('serviceSelect').value,link:$('link').value.trim(),quantity:$('quantity').value})});
     showMsg(`অর্ডার হয়ে গেছে ✅ Order #${d.order_id}, খরচ ৳${d.charge_bdt}`,true);
     await loadMe();await loadOrders();
-  }catch(e){showMsg(e.message);}finally{$('placeOrder').disabled=false;}
-};
+  }catch(e){showMsg(e.message);}finally{$('placeOrder').disabled=false;}};
 $('refreshOrders').onclick=async()=>{
   try{await api('/api/orders/refresh',{method:'POST'});await loadOrders();showMsg('Status update হয়েছে ✅',true);}
-  catch(e){showMsg(e.message);}
-};
+  catch(e){showMsg(e.message);}};
 $('copyBkash').onclick=()=>{navigator.clipboard.writeText(cfg.bkash_number);showMsg('bKash নম্বর কপি হয়েছে ✅',true);};
-$('submitDeposit').onclick=async()=>{
-  $('submitDeposit').disabled=true;
-  try{
-    const d=await api('/api/deposit',{method:'POST',body:JSON.stringify({
+$('submitDeposit').onclick=async()=>{$('submitDeposit').disabled=true;
+  try{const d=await api('/api/deposit',{method:'POST',body:JSON.stringify({
       amount:$('depAmount').value,sender_number:$('depSender').value.trim(),trx_id:$('depTrx').value.trim()})});
     showMsg(d.message,true);await loadDeposits();
-  }catch(e){showMsg(e.message);}finally{$('submitDeposit').disabled=false;}
-};
+  }catch(e){showMsg(e.message);}finally{$('submitDeposit').disabled=false;}};
 init().catch(e=>showMsg(e.message));
 </script>
 </body>
