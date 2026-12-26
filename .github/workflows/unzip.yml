@@ -8,10 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -o akash-smm-panel.zip -d _tmp
-          if [ -d _tmp/akash-smm-panel ]; then cp -a _tmp/akash-smm-panel/. .; else cp -a _tmp/. .; fi
-          rm -rf _tmp akash-smm-panel.zip
-          printf '%s' '{"version":2,"builds":[{"src":"server.js","use":"@vercel/node"}],"routes":[{"src":"/(.*)","dest":"server.js"}]}' > vercel.json
+          for z in *.zip; do unzip -o "$z" -d _tmp; done
+          if [ $(find _tmp -mindepth 1 -maxdepth 1 | wc -l) -eq 1 ] && [ -d "$(find _tmp -mindepth 1 -maxdepth 1)" ]; then cp -a "$(find _tmp -mindepth 1 -maxdepth 1)/." .; else cp -a _tmp/. .; fi
+          rm -rf _tmp *.zip
           git config user.name github-actions
           git config user.email actions@github.com
           git add -A
