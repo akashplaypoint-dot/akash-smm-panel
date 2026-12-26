@@ -42,9 +42,44 @@ app.use(express.json({ limit: '64kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const round2 = (n) => Math.round(n * 100) / 100;
-// Upstream rate is USD per 1000. Selling price in BDT per 1000:
-const sellRateBdt = (rateUsd) => round2(parseFloat(rateUsd) * (1 + MARKUP_PERCENT / 100) * USD_BDT_RATE);
-const chargeBdt = (rateUsd, qty) => round2((sellRateBdt(rateUsd) * qty) / 1000);
+// ---- DB-backed settings + per-service overrides (Admin Panel controls all) ----
+// smm_settings / smm_service_overrides in Supabase (settings.sql), 30s cache.
+// Falls back to env values if tables don't exist yet.
+const ENV_SETTINGS = {
+  markup_percent: MARKUP_PERCENT, usd_bdt_rate: USD_BDT_RATE,
+  bkash_number: BKASH_NUMBER, min_deposit: parseFloat(process.env.MIN_DEPOSIT || '10'),
+};
+let settingsCache = { at: 0, data: null };
+async function getSettings() {
+  if (settingsCache.data && Date.now() - settingsCache.at < 30 * 1000) return settingsCache.data;
+  const data = { ...ENV_SETTINGS, overrides: {}, source: 'env' };
+  if (supabaseAdmin) {
+    try {
+      const [setRes, ovRes] = await Promise.all([
+        supabaseAdmin.from('smm_settings').select('key,value'),
+        supabaseAdmin.from('smm_service_overrides').select('*'),
+      ]);
+      if (!setRes.error && Array.isArray(setRes.data)) {
+        for (const row of setRes.data) {
+          if (row.key in ENV_SETTINGS && row.value !== null && row.value !== '') data[row.key] = row.value;
+        }
+        data.source = 'db';
+      }
+      if (!ovRes.error && Array.isArray(ovRes.data)) {
+        for (const o of ovRes.data) data.overrides[String(o.service_id)] = o;
+      }
+    } catch (_) { /* tables missing -> env fallback */ }
+  }
+  data.markup_percent = parseFloat(data.markup_percent) || 0;
+  data.usd_bdt_rate = parseFloat(data.usd_bdt_rate) || USD_BDT_RATE;
+  data.min_deposit = parseFloat(data.min_deposit) || 10;
+  data.bkash_number = String(data.bkash_number || BKASH_NUMBER);
+  settingsCache = { at: Date.now(), data };
+  return data;
+}
+// Upstream rate is USD per 1000. Auto selling price in BDT per 1000:
+const sellRateBdt = (rateUsd, st) =>
+  round2(parseFloat(rateUsd) * (1 + st.markup_percent / 100) * st.usd_bdt_rate);
 
 async function upstream(params) {
   if (!BDSMM_API_KEY) {
@@ -64,9 +99,9 @@ async function upstream(params) {
   return data;
 }
 
-// ---- service list cache (5 min) ----
+// ---- service list cache (upstream 5 min; settings/overrides applied fresh) ----
 let servicesCache = { at: 0, list: null };
-async function getServices() {
+async function getRawServices() {
   if (servicesCache.list && Date.now() - servicesCache.at < 5 * 60 * 1000) return servicesCache.list;
   const raw = await upstream({ action: 'services' });
   const list = (Array.isArray(raw) ? raw : []).map((s) => ({
@@ -78,11 +113,25 @@ async function getServices() {
     max: parseInt(s.max, 10) || 0,
     refill: !!s.refill,
     cancel: !!s.cancel,
-    rate_bdt_per_1000: sellRateBdt(s.rate),
     _rate_usd: parseFloat(s.rate), // server-side only, stripped before sending
   }));
   servicesCache = { at: Date.now(), list };
   return list;
+}
+async function getServices() {
+  const [raw, st] = await Promise.all([getRawServices(), getSettings()]);
+  return raw
+    .filter((s) => { const o = st.overrides[String(s.service)]; return !o || o.enabled !== false; })
+    .map((s) => {
+      const o = st.overrides[String(s.service)];
+      const auto = sellRateBdt(s._rate_usd, st);
+      return {
+        ...s,
+        name: (o && o.custom_name) ? o.custom_name : s.name,
+        rate_bdt_per_1000: (o && o.price_bdt_per_1000 !== null && o.price_bdt_per_1000 !== undefined)
+          ? round2(parseFloat(o.price_bdt_per_1000)) : auto,
+      };
+    });
 }
 
 // ---- auth: Firebase ID token (Google / email-link), Supabase token fallback ----
@@ -161,7 +210,8 @@ function requireAdmin(req, res, next) {
 }
 
 // ---- public ----
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  const st = await getSettings();
   res.json({
     ok: true,
     service: 'akash-smm-panel',
@@ -169,14 +219,17 @@ app.get('/api/health', (req, res) => {
       bdsmmpanel_api_key: !!BDSMM_API_KEY,
       supabase: !!supabaseAdmin,
     },
-    markup_percent: MARKUP_PERCENT,
+    markup_percent: st.markup_percent,
+    settings_source: st.source,
   });
 });
 
-app.get('/api/config', (req, res) => {
+app.get('/api/config', async (req, res) => {
+  const st = await getSettings();
   res.json({
     firebase: FIREBASE_CONFIG,
-    bkash_number: BKASH_NUMBER,
+    bkash_number: st.bkash_number,
+    min_deposit: st.min_deposit,
     currency: 'BDT',
   });
 });
@@ -209,7 +262,7 @@ app.post('/api/order', requireUser, async (req, res) => {
     if (quantity < service.min || (service.max && quantity > service.max)) {
       return res.status(400).json({ error: `Quantity must be between ${service.min} and ${service.max}` });
     }
-    const charge = chargeBdt(service._rate_usd, quantity);
+    const charge = round2((service.rate_bdt_per_1000 * quantity) / 1000); // override-aware price
     if (Number(req.profile.balance) < charge) {
       return res.status(402).json({ error: `Insufficient balance. Need ৳${charge}, you have ৳${req.profile.balance}. Add funds first.` });
     }
@@ -285,10 +338,11 @@ app.post('/api/orders/refresh', requireUser, async (req, res) => {
 });
 
 app.post('/api/deposit', requireUser, async (req, res) => {
+  const st = await getSettings();
   const amount = round2(parseFloat(req.body.amount));
   const sender = String(req.body.sender_number || '').trim();
   const trx = String(req.body.trx_id || '').trim().toUpperCase();
-  if (!amount || amount < 10) return res.status(400).json({ error: 'Minimum deposit ৳10' });
+  if (!amount || amount < st.min_deposit) return res.status(400).json({ error: `Minimum deposit ৳${st.min_deposit}` });
   if (!/^01[3-9]\d{8}$/.test(sender)) return res.status(400).json({ error: 'Enter your bKash sender number (01XXXXXXXXX)' });
   if (!/^[A-Z0-9]{6,20}$/.test(trx)) return res.status(400).json({ error: 'Enter the bKash Transaction ID (TrxID)' });
   const { data, error } = await supabaseAdmin

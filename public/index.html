@@ -321,7 +321,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
 
     <section class="block" id="faq">
       <div class="secHead"><div class="ic">❓</div><div><h2>Frequently asked questions</h2></div></div>
-      <details><summary>How do I pay?</summary><p>Send Money to our bKash number <b>01719411980</b>, then submit the amount, your bKash number and the Transaction ID (TrxID) in Add Funds. After a quick check, the balance is added to your account.</p></details>
+      <details><summary>How do I pay?</summary><p>Send Money to our bKash number <b class="bkashNum">01719411980</b>, then submit the amount, your bKash number and the Transaction ID (TrxID) in Add Funds. After a quick check, the balance is added to your account.</p></details>
       <details><summary>Do I need a dollar card?</summary><p>No. All prices are in Bangladeshi Taka and you pay with bKash from Bangladesh.</p></details>
       <details><summary>How fast do orders start?</summary><p>Most services start within a few minutes. Each service shows its details before you order; refill and cancel options are marked with badges.</p></details>
       <details><summary>Is my account safe?</summary><p>We never ask for your password. Orders only need your public page/profile/video link. Keep the profile public while an order is running.</p></details>
@@ -493,7 +493,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
       </div>
       <div class="card dashCard" style="margin-top:16px">
         <h3 class="cardTitle">Add Balance — টাকা পাঠানোর পর তথ্য দিন</h3>
-        <label>পরিমাণ (৳)</label><input id="depAmount" type="number" min="10" placeholder="100">
+        <label>পরিমাণ (৳) <span class="muted" id="minDepNote"></span></label><input id="depAmount" type="number" min="10" placeholder="100">
         <label>আপনার bKash নম্বর</label><input id="depSender" placeholder="01XXXXXXXXX">
         <label>Transaction ID (TrxID)</label><input id="depTrx" placeholder="যেমন: 9HX7K2LMNP">
         <div style="height:16px"></div>
@@ -515,7 +515,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase}
       <div><h4>SKY SMM</h4><p>Cheap &amp; reliable SMM panel in Bangladesh by AKASH. Followers, likes, views for every platform — pay with bKash.</p></div>
       <div><h4>Services</h4><a href="#services-home">Facebook</a><a href="#services-home">YouTube</a><a href="#services-home">Instagram</a><a href="#services-home">TikTok</a></div>
       <div><h4>Company</h4><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#blog">Guides</a><a href="#faq">FAQ</a></div>
-      <div><h4>Payment</h4><p>bKash Send Money</p><p><b style="color:#fff">01719411980</b></p><p>No dollar card needed</p></div>
+      <div><h4>Payment</h4><p>bKash Send Money</p><p><b style="color:#fff" class="bkashNum">01719411980</b></p><p>No dollar card needed</p></div>
     </div>
     <div class="copy">© SKY SMM • AKASH SMM PANEL • AKASH EXPRESS — Made in Bangladesh 🇧🇩</div>
   </div>
@@ -546,6 +546,9 @@ const platOf=s=>{const t=(s.category+' '+s.name);for(const p of PLATS)if(p[0].te
 async function init(){
   cfg=await (await fetch('/api/config')).json();
   $('bkashNumber').textContent=cfg.bkash_number;
+  document.querySelectorAll('.bkashNum').forEach(e=>e.textContent=cfg.bkash_number);
+  if(cfg.min_deposit){$('depAmount').min=cfg.min_deposit;
+    $('minDepNote').textContent='(সর্বনিম্ন ৳'+cfg.min_deposit+')';}
   loadPublicServices().catch(()=>{});
   const app=initializeApp(cfg.firebase);
   auth=getAuth(app);

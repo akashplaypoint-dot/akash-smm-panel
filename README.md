@@ -52,3 +52,10 @@
 - Fake follower/like বিক্রি Facebook/YouTube-এর নিয়মের বাইরে — পেজ/চ্যানেলের reach বা monetisation-এর ক্ষতি হতে পারে, customer-কে এটা জানিয়ে বিক্রি করুন।
 - Deposit approve করার আগে নিজের bKash-এ টাকা আর TrxID মিলিয়ে নিন — ভুয়া TrxID দিয়ে balance নেওয়ার চেষ্টা হবেই।
 - BD SMM Panel অ্যাকাউন্টে সবসময় কিছু balance রাখুন, নাহলে অর্ডার আটকে যাবে।
+
+## Admin-controlled settings & prices (v5)
+Run `settings.sql` once in Supabase SQL Editor. Then from the Admin Panel
+(skysmm-admin) Akash can change markup %, dollar rate, bKash number, min
+deposit, and every service's price per 1000 BDT / on-off / name.
+Public site reads `smm_settings` + `smm_service_overrides` (30s cache),
+order charge uses the same price. Env values are fallback if tables missing.
