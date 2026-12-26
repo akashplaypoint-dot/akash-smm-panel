@@ -1,0 +1,19 @@
+name: unzip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o akash-smm-panel.zip -d _tmp
+          if [ -d _tmp/akash-smm-panel ]; then cp -a _tmp/akash-smm-panel/. .; else cp -a _tmp/. .; fi
+          rm -rf _tmp akash-smm-panel.zip
+          printf '%s' '{"version":2,"builds":[{"src":"server.js","use":"@vercel/node"}],"routes":[{"src":"/(.*)","dest":"server.js"}]}' > vercel.json
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m unzip || echo nochange
+          git push
